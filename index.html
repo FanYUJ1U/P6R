@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate" />
+  <title>李昊哲 FANYUJIU // FORM IN MOTION — 视觉与 AI 设计档案</title>
+  <meta name="description" content="李昊哲 (LIHAOZHE / FANYUJIU) 视觉设计与 AIGC 工作流个人档案 — 品牌视觉架构、商业视频可控工作流、AI 原型工程化与互动空间设计。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://fanyuj1u.github.io/P6R/" />
+  <meta property="og:title" content="李昊哲 FANYUJIU // FORM IN MOTION — 视觉与 AI 设计档案" />
+  <meta property="og:description" content="Brand & E-Commerce Visuals · AIGC Video Workflow · Creative Engineering · Interactive Moonlit Stage" />
+  <meta property="og:image" content="https://fanyuj1u.github.io/P6R/assets/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="李昊哲 FANYUJIU // FORM IN MOTION" />
+  <meta name="twitter:description" content="Brand Visuals · AIGC Controlled Workflow · Creative Engineering" />
+  <meta name="twitter:image" content="https://fanyuj1u.github.io/P6R/assets/og-cover.png" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2305080F'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23FFFFFF'/%3E%3Ccircle cx='44' cy='20' r='8' fill='%23D8FF00'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%2338E4FF' stroke-width='3'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=9" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sleek Compact P3R x Arknights Vector Pointer (No ring / No box) -->
+    <div id="cursor-core" class="cursor-core" aria-hidden="true">
+      <svg class="cursor-arrow-svg" viewBox="0 0 28 28" fill="none" width="24" height="24">
+        <path class="cursor-arrow-body" d="M2 2 L19.5 9.8 L12.2 12.2 L9.8 19.5 Z" fill="#FFFFFF" stroke="#05080F" stroke-width="1.6" stroke-linejoin="miter" />
+        <polygon class="cursor-arrow-facet" points="5.4,5.4 14.2,9.3 10.4,10.5" fill="#38E4FF" />
+        <!-- Clickable kinetic micro-chevron wing (appears only on hover) -->
+        <g class="cursor-click-wing">
+          <path d="M16.5 15.5 L21.5 18 L18.5 22.5" stroke="#05080F" stroke-width="2.6" stroke-linecap="square" />
+          <path d="M16.5 15.5 L21.5 18 L18.5 22.5" stroke="#D8FF00" stroke-width="1.4" stroke-linecap="square" />
+          <polygon points="22.5,11 25,13.5 22.5,16 20,13.5" fill="#38E4FF" stroke="#05080F" stroke-width="1" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- 3-Act Kinetic Opening Sequence Curtain -->
+    <div id="intro-overlay" class="intro-overlay is-hidden" aria-hidden="true">
+      <div class="intro-half intro-half-top">
+        <div class="intro-top-grid"></div>
+      </div>
+      <div class="intro-half intro-half-bottom">
+        <div class="intro-bottom-stripe"></div>
+      </div>
+
+      <div class="intro-act-1">
+        <div class="intro-horizon-beam"></div>
+        <div class="intro-dial-wrap">
+          <svg class="intro-dial-svg" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="90" cy="90" r="82" stroke="#38E4FF" stroke-width="2" stroke-dasharray="10 8" />
+            <circle cx="90" cy="90" r="64" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.5" />
+            <circle cx="90" cy="90" r="34" fill="#D8FF00" />
+            <line x1="90" y1="90" x2="90" y2="20" stroke="#05080F" stroke-width="4" />
+            <circle cx="90" cy="90" r="5" fill="#05080F" />
+          </svg>
+          <div class="intro-phase-row">
+            <div class="intro-moon-dots">
+              <span class="intro-moon-dot"></span>
+              <span class="intro-moon-dot"></span>
+              <span class="intro-moon-dot"></span>
+              <span class="intro-moon-dot"></span>
+              <span class="intro-moon-dot"></span>
+            </div>
+            <span id="intro-phase-code" class="intro-phase-code">01 // NEW</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="intro-act-2">
+        <div class="intro-slash-ribbon ribbon-cobalt"></div>
+        <div class="intro-slash-ribbon ribbon-yellow"></div>
+        <div class="intro-slash-ribbon ribbon-white"></div>
+
+        <div class="intro-title-stage">
+          <div id="intro-kicker" class="intro-kicker">FANYUJIU // EDITION 2026</div>
+          <div class="intro-hero-zh-wrap">
+            <span id="intro-hero-ghost" class="intro-hero-zh-ghost" aria-hidden="true">FORM IN MOTION.</span>
+            <span id="intro-hero-main" class="intro-hero-zh">FORM IN MOTION.</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="intro-skip-tip" class="intro-skip-tip">点击或按 ESC 跳过</div>
+    </div>
+
+    <!-- Immersive Luminous P3R Azure-Prism View Transition -->
+    <div id="wipe-curtain" class="wipe-curtain" aria-hidden="true">
+      <div class="wipe-base-wave"></div>
+      <div class="wipe-beam wipe-beam-1"></div>
+      <div class="wipe-beam wipe-beam-2"></div>
+      <div class="wipe-beam wipe-beam-accent"></div>
+    </div>
+    <div id="wipe-hud" class="wipe-hud notranslate" translate="no" aria-hidden="true">
+      <span class="wipe-hud-kicker">PHASE // TRANSITION</span>
+      <div class="wipe-hud-line"></div>
+      <span id="wipe-hud-label" class="wipe-hud-label">SKILLS // MATRIX</span>
+      <span id="wipe-hud-sub" class="wipe-hud-sub">核心能力矩阵</span>
+    </div>
+
+    <!-- Foreground Canvas (Water Caustics + Click Ripples + Drifting Shards + Butterflies) -->
+    <canvas id="stage-canvas"></canvas>
+
+    <!-- ============================================================
+         VIEW 1: KINETIC HOME STAGE (PURE ART + PERSPECTIVE MENU)
+    ============================================================ -->
+    <section id="view-home" class="view active is-entering">
+      <div class="layer-back-lune"></div>
+
+      <div class="home-3d-world">
+        <div class="layer-back-pop">
+          <div id="mega-top" class="mega-letters">FORM</div>
+          <div id="mega-bottom" class="mega-letters-bottom">VOID</div>
+          <div class="back-black-ring"></div>
+          <div class="back-speed-blade"></div>
+        </div>
+
+        <div class="layer-mid-collage">
+          <div class="acid-circle-lg"></div>
+          <div class="acid-circle-sm"></div>
+          <div class="right-blue-disc">
+            <div id="blue-disc-type" class="blue-disc-type">AIGC<br />LABS</div>
+          </div>
+        </div>
+
+        <div class="layer-sculpture">
+          <div id="moon-aperture" class="center-white-disc" data-phase="0" role="button" tabindex="0" aria-label="切换月相 / Switch Moon Phase">
+            <div class="moon-aura-pulse"></div>
+            <div class="moon-phase-shadow"></div>
+          </div>
+          <div class="moon-graphic-cut"></div>
+
+          <svg class="orbital-type-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <path id="orbital-circle-path" d="M 200,200 m -170,0 a 170,170 0 1,1 340,0 a 170,170 0 1,1 -340,0" />
+            </defs>
+            <text class="orbital-text">
+              <textPath id="orbital-text-path" href="#orbital-circle-path" startOffset="0%"></textPath>
+            </text>
+          </svg>
+
+          <div class="eclipse-ring-a"></div>
+          <div class="eclipse-ring-b"></div>
+          <div class="eclipse-satellite"></div>
+        </div>
+
+        <div class="layer-perspective-text notranslate" translate="no">
+          <div id="persp-back" class="persp-back persp-plane">BEYOND THE GRID</div>
+          <div id="persp-mid" class="persp-mid persp-plane">visual systems &amp; aigc</div>
+          <div class="persp-front-stack">
+            <div id="persp-front-ghost" class="persp-front-ghost" aria-hidden="true">FORM IN MOTION.</div>
+            <div id="persp-front-main" class="persp-front-main">FORM IN MOTION.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minimal Top-Left Mode Toggle & Intro Replay -->
+      <div class="home-top-left">
+        <button id="mode-toggle-btn" class="mode-toggle-btn" type="button">
+          <span class="btn-inner">
+            <span class="mode-dot"></span>
+            <span id="mode-label">POP // 极简波普</span>
+          </span>
+        </button>
+        <button id="replay-intro-btn" class="replay-intro-btn" type="button" title="重播开场动画 / Replay Intro">
+          <span id="replay-intro-label">↻ 重播</span>
+        </button>
+      </div>
+
+      <!-- Play MD Interactive Web Audio Synth Cassette -->
+      <div id="cassette-widget" class="cassette-widget notranslate" translate="no" role="button" tabindex="0" title="点击播放 / 暂停午夜合成器音乐">
+        <svg width="64" height="40" viewBox="0 0 74 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="70" height="42" rx="3" fill="#0055E8" stroke="#05080F" stroke-width="2.5" />
+          <rect x="8" y="7" width="58" height="16" fill="#FFFFFF" stroke="#05080F" stroke-width="1.5" />
+          <rect x="18" y="10" width="38" height="10" fill="#05080F" />
+          <g class="cassette-reel" style="transform-origin: 24px 15px;">
+            <circle cx="24" cy="15" r="4" fill="#38E4FF" />
+            <line x1="24" y1="11" x2="24" y2="19" stroke="#05080F" stroke-width="1.4" />
+            <line x1="20" y1="15" x2="28" y2="15" stroke="#05080F" stroke-width="1.4" />
+          </g>
+          <g class="cassette-reel" style="transform-origin: 50px 15px;">
+            <circle cx="50" cy="15" r="4" fill="#38E4FF" />
+            <line x1="50" y1="11" x2="50" y2="19" stroke="#05080F" stroke-width="1.4" />
+            <line x1="46" y1="15" x2="54" y2="15" stroke="#05080F" stroke-width="1.4" />
+          </g>
+          <polygon points="14,43 20,31 54,31 60,43" fill="#05080F" />
+          <circle cx="24" cy="37" r="2" fill="#D8FF00" />
+          <circle cx="50" cy="37" r="2" fill="#FFFFFF" />
+        </svg>
+        <div class="md-meta">
+          <div class="md-top-row">
+            <span>Play MD</span>
+            <div class="md-eq" aria-hidden="true">
+              <span class="md-eq-bar"></span>
+              <span class="md-eq-bar"></span>
+              <span class="md-eq-bar"></span>
+              <span class="md-eq-bar"></span>
+            </div>
+            <span id="md-status-tag" class="md-status-tag">待机</span>
+            <button id="md-load-btn" class="md-load-btn" type="button" title="导入本地 Color Your Night MP3">MP3</button>
+            <span id="md-timer">REC 03:45</span>
+          </div>
+          <input id="md-file-input" type="file" accept="audio/*" hidden />
+          <div id="md-track-line" class="md-track-line">Color Your Night (Piano) · Chewie Melodies</div>
+          <div class="md-bottom-row">
+            <div class="md-progress-track">
+              <div id="md-progress-fill" class="md-progress-fill"></div>
+            </div>
+            <div class="md-volume-wrap">
+              <button id="md-mute-btn" class="md-mute-btn" type="button" aria-label="静音 / Mute">♪</button>
+              <input id="md-volume-slider" class="md-volume-slider" type="range" min="0" max="1" step="0.05" value="0.75" aria-label="音量 / Volume" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right-Side 3D Perspective Tilted Navigation (Image 2 Style: Bold EN + Small ZH) -->
+      <nav class="home-persp-nav notranslate" translate="no" aria-label="主导航">
+        <div class="home-persp-list">
+          <button class="hnav-item" type="button" data-goto="view-depth">
+            <span class="hnav-top">
+              <span class="hnav-idx">01</span>
+              <span id="nav-works-en" class="hnav-word">WORKS</span>
+            </span>
+            <span id="nav-works-zh" class="hnav-sub">01 / 作品 · 正在搭建中</span>
+          </button>
+
+          <button class="hnav-item" type="button" data-goto="view-tarot">
+            <span class="hnav-top">
+              <span class="hnav-idx">02</span>
+              <span id="nav-cap-en" class="hnav-word">SKILLS</span>
+            </span>
+            <span id="nav-cap-zh" class="hnav-sub">02 / 核心能力矩阵</span>
+          </button>
+
+          <button class="hnav-item" type="button" data-goto="view-profile">
+            <span class="hnav-top">
+              <span class="hnav-idx">03</span>
+              <span id="nav-about-en" class="hnav-word">PROFILE</span>
+            </span>
+            <span id="nav-about-zh" class="hnav-sub">03 / 个人档案页面</span>
+          </button>
+
+          <button id="copy-contact-btn" class="hnav-item" type="button">
+            <span class="hnav-top">
+              <span class="hnav-idx">04</span>
+              <span id="nav-contact-en" class="hnav-word">CONTACT</span>
+            </span>
+            <span id="nav-contact-zh" class="hnav-sub">04 / 复制邮箱联络</span>
+          </button>
+
+          <button id="lang-toggle-btn" class="hnav-lang-btn js-lang-toggle notranslate" type="button" translate="no" aria-label="Switch Language / 切换语言">
+            <span class="lang-btn-inner">
+              <span class="lang-opt lang-opt-zh active">中</span>
+              <span class="lang-sep">/</span>
+              <span class="lang-opt lang-opt-en">EN</span>
+            </span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Bottom-Right Lunar Tide & Acoustic Telemetry -->
+      <div id="lunar-telemetry" class="lunar-telemetry" aria-hidden="true">
+        <div class="lt-top">
+          <span class="lt-dot"></span>
+          <span id="lt-phase-label" class="lt-phase">满月 · 100%</span>
+          <span class="lt-bars"><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div id="lt-hint" class="lt-hint">点击月轮切换月相 · 轻触水面生涟</div>
+      </div>
+
+      <!-- Bottom-Left Pop Badge -->
+      <button class="daily-fortune-badge" type="button" data-goto="view-tarot">
+        <div class="fortune-disc">
+          <span id="fortune-en" class="fortune-en">Skill<br />Matrix</span>
+          <span id="fortune-zh" class="fortune-zh-bar">能力矩阵！</span>
+        </div>
+      </button>
+    </section>
+
+    <!-- ============================================================
+         VIEW 2: CORE CAPABILITIES (ORNATE STAINED-GLASS TAROT CARDS)
+    ============================================================ -->
+    <section id="view-tarot" class="view">
+      <div class="tarot-cobalt-edge"></div>
+      <div class="tarot-white-half"></div>
+      <div class="tarot-watermark">SKILLS</div>
+
+      <div class="subpage-nav-bar">
+        <div class="subpage-left-actions">
+          <button class="subpage-btn" type="button" data-goto="view-home">
+            <span id="tarot-back-btn">← BACK / 返回主界面</span>
+          </button>
+          <button class="subpage-lang-btn js-lang-toggle notranslate" type="button" translate="no" aria-label="Switch Language / 切换语言">
+            <span class="lang-btn-inner">
+              <span class="lang-opt lang-opt-zh active">中</span>
+              <span class="lang-sep">/</span>
+              <span class="lang-opt lang-opt-en">EN</span>
+            </span>
+          </button>
+        </div>
+        <div class="subpage-right-actions">
+          <button class="subpage-btn" type="button" data-goto="view-profile">
+            <span id="tarot-profile-btn">PROFILE / 个人档案 →</span>
+          </button>
+          <button class="subpage-btn" type="button" data-goto="view-depth">
+            <span id="tarot-next-btn">WORKS (WIP) / 作品展架 →</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="floating-cards-stage" class="floating-cards-stage"></div>
+
+      <div class="tarot-right-stage">
+        <div id="perspective-menu-list" class="perspective-menu-list notranslate" translate="no"></div>
+        <div class="tarot-title-lockup">
+          <div id="tarot-big-title" class="tarot-big-title notranslate" translate="no">CORE<br />SKILLS</div>
+          <div id="tarot-sub-bar" class="tarot-sub-bar">点击左侧精致塔罗卡牌可 3D 翻面查看能力详情</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VIEW 3: WORKS SHOWCASE (UNDER CONSTRUCTION / 正在搭建中)
+    ============================================================ -->
+    <section id="view-depth" class="view">
+      <div class="depth-wall-type">UNDER CONSTRUCTION</div>
+      <div id="depth-numeral-bg" class="depth-numeral-bg">I</div>
+
+      <div class="subpage-nav-bar">
+        <div class="subpage-left-actions">
+          <button class="subpage-btn" type="button" data-goto="view-home">
+            <span id="depth-back-btn">← BACK / 返回主界面</span>
+          </button>
+          <button class="subpage-lang-btn js-lang-toggle notranslate" type="button" translate="no" aria-label="Switch Language / 切换语言">
+            <span class="lang-btn-inner">
+              <span class="lang-opt lang-opt-zh active">中</span>
+              <span class="lang-sep">/</span>
+              <span class="lang-opt lang-opt-en">EN</span>
+            </span>
+          </button>
+        </div>
+        <div class="subpage-right-actions">
+          <button class="subpage-btn" type="button" data-goto="view-profile">
+            <span id="depth-profile-btn">PROFILE / 个人档案 →</span>
+          </button>
+          <button class="subpage-btn" type="button" data-goto="view-tarot">
+            <span id="depth-next-btn">SKILLS / 能力矩阵 →</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="wip-banner-strip">
+        <span class="wip-hazard-tag">WIP</span>
+        <span id="wip-banner-text" class="wip-banner-text">正在搭建中 // UNDER CONSTRUCTION</span>
+      </div>
+
+      <div class="depth-layout">
+        <div class="depth-hero-col">
+          <div id="depth-hero-card-wrap" class="depth-hero-card-wrap">
+            <div class="depth-hero-flipper">
+              <div class="depth-hero-face depth-hero-front">
+                <div>
+                  <div class="wip-card-head">
+                    <span id="hero-roman" class="hero-roman">I</span>
+                    <span id="hero-wip-pill" class="wip-card-pill">正在搭建中 · UNDER CONSTRUCTION</span>
+                  </div>
+                  <h2 id="hero-proj-title" class="hero-proj-title">UNDER CONSTRUCTION</h2>
+                  <div id="hero-proj-sub" class="hero-proj-sub"></div>
+                </div>
+                <p id="hero-proj-desc" class="hero-proj-desc"></p>
+              </div>
+              <div class="depth-hero-face depth-hero-back">
+                <div>
+                  <span id="hero-specs-label" style="font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--p3-cobalt);">PROJECT ARCHIVE // WIP</span>
+                  <h3 id="hero-back-title" style="font-family: var(--font-display); font-size: 36px; margin-top: 8px; line-height: 1;"></h3>
+                  <p id="hero-back-stack" style="font-family: var(--font-mono); font-size: 12.5px; margin-top: 12px; color: #203A6B;"></p>
+                </div>
+                <p id="hero-back-detail" style="font-size: 14.5px; line-height: 1.7;"></p>
+                <div id="hero-status-value" style="font-family: var(--font-mono); font-size: 12px; font-weight: 700; border-top: 2px solid var(--ink-black); padding-top: 10px;">
+                  正在搭建中 / UNDER CONSTRUCTION
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button id="hero-flip-btn" class="hero-flip-btn" type="button">
+            <span id="hero-flip-label">↻ 3D 翻转查看项目概览</span>
+          </button>
+        </div>
+
+        <div class="depth-info-col">
+          <h2 id="depth-info-title" class="depth-info-title"></h2>
+          <div id="depth-info-pill" class="depth-info-pill"></div>
+          <p id="depth-info-hint" class="depth-info-hint"></p>
+        </div>
+
+        <div id="depth-queue-stage" class="depth-queue-stage"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VIEW 4: DEDICATED FULL-SCREEN 3D FLOATING PROFILE PAGE
+    ============================================================ -->
+    <section id="view-profile" class="view">
+      <div class="profile-bg-diagonal"></div>
+      <div class="profile-bg-watermark">FANYUJIU</div>
+
+      <div class="subpage-nav-bar">
+        <div class="subpage-left-actions">
+          <button class="subpage-btn" type="button" data-goto="view-home">
+            <span id="profile-back-btn">← BACK / 返回主界面</span>
+          </button>
+          <button class="subpage-lang-btn js-lang-toggle notranslate" type="button" translate="no" aria-label="Switch Language / 切换语言">
+            <span class="lang-btn-inner">
+              <span class="lang-opt lang-opt-zh active">中</span>
+              <span class="lang-sep">/</span>
+              <span class="lang-opt lang-opt-en">EN</span>
+            </span>
+          </button>
+        </div>
+        <div class="subpage-right-actions">
+          <button class="subpage-btn" type="button" data-goto="view-tarot">
+            <span id="profile-skills-btn">SKILLS / 能力矩阵 →</span>
+          </button>
+          <button class="subpage-btn" type="button" data-goto="view-depth">
+            <span id="profile-works-btn">WORKS (WIP) / 作品展架 →</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="profile-3d-stage">
+        <!-- Floating Card A: Identity, Education & Availability -->
+        <article class="pfloat-card pfloat-a">
+          <div class="pfloat-card-bar">
+            <span id="about-tag" class="pfloat-tag">OPERATOR DOSSIER // FANYUJIU</span>
+            <span class="pfloat-code">ID // 2026</span>
+          </div>
+          <h2 id="about-name" class="pfloat-name"></h2>
+          <p id="about-alias" class="pfloat-alias"></p>
+          <p id="about-subtitle" class="pfloat-subtitle"></p>
+
+          <div class="pfloat-meta-grid">
+            <div class="pfloat-meta-box">
+              <div id="about-edu-label" class="pfloat-meta-label">教育背景</div>
+              <div id="about-edu-value" class="pfloat-meta-val"></div>
+            </div>
+            <div class="pfloat-meta-box">
+              <div id="about-avail-label" class="pfloat-meta-label">到岗时间</div>
+              <div id="about-avail-value" class="pfloat-meta-val"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Floating Card B: Job Intent & Direct Contact -->
+        <article class="pfloat-card pfloat-b">
+          <div class="pfloat-sec-head" id="about-intent-title">求职意向与合作边界</div>
+          <div class="pfloat-intent-row">
+            <span id="about-roles-label" class="pfloat-pill">目标方向</span>
+            <span id="about-roles-val" class="pfloat-val-light"></span>
+          </div>
+          <div class="pfloat-intent-row">
+            <span id="about-city-label" class="pfloat-pill">期望城市</span>
+            <span id="about-city-val" class="pfloat-val-light"></span>
+          </div>
+
+          <div class="pfloat-divider"></div>
+          <div class="pfloat-sec-head" id="about-contact-title">直接联络 &amp; 社交渠道</div>
+          <div class="pfloat-contact-actions">
+            <button id="drawer-copy-email" class="pfloat-action-btn" type="button"></button>
+            <button id="drawer-copy-phone" class="pfloat-action-btn" type="button"></button>
+          </div>
+          <div class="pfloat-social-row">
+            <a id="drawer-github-link" class="pfloat-social-link" href="https://github.com/FanYUJ1U" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a id="drawer-x-link" class="pfloat-social-link" href="https://x.com" target="_blank" rel="noopener noreferrer">X (Twitter) ↗</a>
+            <span id="about-x-note" class="pfloat-x-note"></span>
+          </div>
+        </article>
+
+        <!-- Floating Card C: 4 Core Capabilities -->
+        <article class="pfloat-card pfloat-c">
+          <div class="pfloat-sec-head dark" id="about-cap-title">四维核心能力矩阵</div>
+          <div id="about-cap-list" class="pfloat-cap-list"></div>
+        </article>
+
+        <!-- Floating Card D: Commercial Track Record (WIP) -->
+        <article class="pfloat-card pfloat-d">
+          <div class="pfloat-card-bar">
+            <span id="about-proj-title" class="pfloat-sec-head white" style="margin:0;">代表性商业项目经历</span>
+            <span class="wip-hazard-tag">WIP</span>
+          </div>
+          <div id="about-proj-list" class="pfloat-proj-list"></div>
+          <button id="profile-goto-works" class="pfloat-wip-cta" type="button" data-goto="view-depth"></button>
+        </article>
+      </div>
+    </section>
+
+    <div id="toast-bar" class="toast-bar"></div>
+  </div>
+
+  <script src="site-config.js?v=9"></script>
+  <script src="canvas-fx.js?v=9"></script>
+  <script src="audio-md.js?v=9"></script>
+  <script src="intro.js?v=9"></script>
+  <script src="app.js?v=9"></script>
+  <script src="p6r.js"></script>
+</body>
+</html>
