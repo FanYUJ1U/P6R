@@ -1,0 +1,164 @@
+#arcana {
+  --accent:#56f4ff; --card:min(44dvh,76vw,482px);
+  position:fixed;inset:0;margin:0;padding:0;border:none;width:100%;height:100dvh;
+  max-width:none;max-height:none;overflow:hidden;cursor:default;color:white;
+  background:transparent;font-family:var(--font-sans);user-select:none;
+}
+#arcana[open]{display:grid;place-items:center}
+#arcana::backdrop{background:#010922db;backdrop-filter:blur(15px) saturate(.7)}
+#arcana::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 24%,transparent),transparent 58%),
+    linear-gradient(115deg,transparent 40%,#1966ff20 40% 60%,transparent 60%);
+}
+body:has(#arcana[open]) #cursor-core{visibility:hidden}
+#arcana button{
+  cursor:pointer!important;color:white;background:#071233bc;border:1px solid #ffffff60;
+  font:700 14px var(--font-sans);letter-spacing:.05em;min-width:44px;height:44px;
+  padding:0 16px;transition:background .18s,color .18s;
+}
+#arcana button:is(:hover,:focus-visible):enabled,#arcana .flip{
+  color:#031029;background:var(--accent);border-color:transparent;
+}
+#arcana button:disabled{opacity:.35;cursor:default!important}
+#arcana button:focus-visible{outline:2px solid white;outline-offset:3px}
+#arcana .exit,#arcana .prev,#arcana .next{font:24px Arial;padding:0}
+.arc-head,.arc-tools,.guide,.arc-caption,.dial{position:absolute;pointer-events:none}
+.arc-head,.arc-tools,.guide,.arc-caption{opacity:0;transition:opacity .25s}
+.lit :is(.arc-head,.arc-tools,.guide,.arc-caption){opacity:1}
+.arc-head{top:3vh;left:3vw;right:3vw;display:flex;align-items:center;justify-content:space-between;
+  font:700 13px var(--font-mono);letter-spacing:.14em}
+.arc-head em,.arc-caption small{color:var(--accent)}
+.arc-caption{bottom:calc(50% + var(--card)*.75 + 2.3dvh);text-align:center}
+.arc-caption strong{font:800 clamp(18px,3.3dvh,38px)/1 var(--font-display);letter-spacing:.09em}
+.arc-caption small{display:block;margin-top:5px;font-size:13px;letter-spacing:.16em}
+.arc-tools{display:flex;gap:7px;top:calc(50% + var(--card)*.75 + 3dvh);z-index:3}
+.arc-tools button,.arc-head button{pointer-events:auto}
+.guide{top:calc(50% + var(--card)*.75 + 3dvh + 54px);font:11px var(--font-mono);letter-spacing:.1em;color:#cbdaf8;text-align:center}
+.dial{
+  width:calc(var(--card)*1.84);aspect-ratio:1;border-radius:50%;
+  border:1px solid #ffffff40;box-shadow:0 0 0 12px #ffffff07,inset 0 0 0 34px #146cfd10;
+  transition:opacity .3s,scale .55s;scale:.8;opacity:0;
+}
+.lit .dial{scale:1;opacity:1}
+.dial::before,.dial::after,.dial i{content:'';position:absolute;border-radius:50%;inset:2%}
+.dial::before{background:repeating-conic-gradient(var(--accent) 0deg .28deg,transparent .28deg 3deg);
+  mask:radial-gradient(closest-side,transparent 96%,black 96%);opacity:.68;animation:arcOrbit 90s linear infinite}
+.dial::after{inset:9%;border:1px dashed #ffffff45}
+.dial i{inset:-1%;background:conic-gradient(transparent 74%,var(--accent) 86%,transparent 86%);
+  mask:radial-gradient(closest-side,transparent 99%,black 99%);animation:arcOrbit 11s linear infinite}
+@keyframes arcOrbit{to{transform:rotate(360deg)}}
+.tarot-card-slot.in-hand{opacity:0}
+.flight{position:relative;width:var(--card);aspect-ratio:2/3;perspective:1300px;touch-action:none;cursor:grab;container-type:inline-size}
+.flight:active{cursor:grabbing}
+.tilt,.turn{position:absolute;inset:0;transform-style:preserve-3d}
+.tilt{transition:transform .22s ease-out}
+.turn{transition:transform .68s cubic-bezier(.22,.74,.21,1)}
+.reverse .turn{transform:rotateY(180deg)}
+.flight .card-face{border:2px solid var(--accent);border-radius:3%;box-shadow:0 22px 68px #0009,0 0 25px #70caff2b;pointer-events:none}
+.flight .card-face-front{padding:5cqw;transform:translateZ(1px)}
+.flight .card-face-back{padding:10cqw 9cqw;transform:rotateY(180deg) translateZ(1px)}
+.flight .card-artwork-bg{transform-origin:var(--panX) var(--panY);transition:scale .35s}
+.enlarged .flight img{scale:1.95}
+.enlarged .flight :is(.card-numeral,.card-footer-title,.card-ornate-frame){opacity:0}
+.flight .card-foil-sheen{display:none}
+.flight .card-face::after{
+  content:'';position:absolute;inset:0;z-index:5;mix-blend-mode:screen;
+  background:radial-gradient(circle at var(--sx) var(--sy),#ffffff59,transparent 35%),
+   linear-gradient(116deg,transparent 27%,#54eaff45 38%,#fff8bf66 42%,#c885ff38 46%,transparent 55%);
+  background-size:100% 100%,260% 200%;background-position:center,var(--sx) var(--sy);opacity:.8;
+}
+.flight .card-face-back::after,.enlarged .flight .card-face::after{opacity:.16}
+.flight :is(.card-numeral,.card-footer-title){font-size:4cqw}
+.flight .card-back-watermark{font-size:44cqw;color:var(--accent);opacity:.09}
+.flight .card-back-title{font-size:7.4cqw;margin:0 0 5cqw}
+.flight .card-back-body{font-size:4.35cqw;line-height:1.65}
+.flight :is(.card-back-cat,.card-back-tip){font-size:3.45cqw}
+@media(max-width:720px),(max-height:700px){
+  #arcana{--card:min(39dvh,77vw)}
+  .arc-head{top:10px;z-index:4}
+  .arc-head b{font-size:10px}
+  .arc-caption small{font-size:11px}
+  #arcana button{padding:0 10px}
+  .guide{font-size:10px;max-width:94vw}
+}
+@media(max-height:510px){
+  .guide,.arc-caption small{display:none}
+  #arcana{--card:36dvh}
+  .arc-tools{top:auto;bottom:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  #arcana *,#arcana *::before{animation:none!important;transition:none!important}
+}
+.dial{mask-image:linear-gradient(transparent 5%,black 18% 82%,transparent 95%)}
+.arc-caption small{color:#dafaff;letter-spacing:.1em}
+.tarot-card-slot:focus-visible{outline:4px solid var(--acid-yellow);outline-offset:6px;z-index:26}
+@media(max-width:900px){
+  .tarot-card-slot .card-ribbon-tag{display:none}
+  .tarot-card-slot .card-footer-title{font-size:10px;padding:5px;letter-spacing:.04em}
+  .tarot-card-slot .card-numeral{font-size:11px;padding:4px}
+  .tarot-card-slot .card-face{box-shadow:5px 5px #05080f}
+  .tarot-card-slot.highlighted .card-face-front{box-shadow:0 0 0 3px var(--crimson-pop),6px 6px #05080f}
+}
+@media(min-width:901px){
+  .tarot-card-slot{width:min(17.5vw,26vh);height:auto;aspect-ratio:2/3}
+  .slot-3{top:51%;left:24%}
+  .tarot-card-slot .card-footer-title{font-size:clamp(10px,1.38vh,14px);letter-spacing:.06em}
+  .tarot-card-slot .card-ribbon-tag{bottom:24%}
+}
+#moon-aperture::after{
+  content:'';position:absolute;inset:4%;border-radius:50%;
+  background:repeating-conic-gradient(#075bea 0 .45deg,transparent .45deg 3deg),
+    repeating-conic-gradient(#04183a 0 1deg,transparent 1deg 30deg);
+  mask:radial-gradient(closest-side,transparent 92%,black 93%);
+  transition:rotate 1s cubic-bezier(.16,1,.3,1);rotate:var(--phase-angle,0deg);
+}
+.lune-mode #moon-aperture::after{background:repeating-conic-gradient(#38e4ff 0 .65deg,transparent .65deg 3deg)}
+.moon-graphic-cut{border:1px solid #0055e866}
+.lunar-index{position:absolute;left:24%;top:50%;translate:-50% -50%;color:#07194d;
+  font:800 clamp(20px,5vh,60px)/1 var(--font-display);text-align:center;pointer-events:none}
+.lunar-index small{display:block;font:700 10px var(--font-mono);letter-spacing:.16em}
+.lunar-index::before{content:'✦';display:block;color:#0055e8;font-size:.65em;margin-bottom:5px}
+[data-phase="4"] .lunar-index{color:white}
+[data-phase="4"] .lunar-index::before{color:#d8ff00}
+.right-blue-disc::after{content:'';position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(#beffff80 1px,transparent 1.4px) 0 0/7px 7px;
+  mask:linear-gradient(35deg,black,transparent 32% 70%,#0009)}
+#view-home.lune-mode .right-blue-disc{box-shadow:inset -15px -12px 55px #19dbff99,0 0 75px #0055e88c}
+.hnav-item::after{content:'↗';position:absolute;top:22%;left:10%;font:bold 23px var(--font-mono);
+  color:var(--acid-yellow);opacity:0;translate:-10px 8px;transition:.24s}
+.hnav-item:is(:hover,:focus-visible)::after{opacity:1;translate:0}
+.hnav-item:is(:hover,:focus-visible)::before{box-shadow:inset 0 -4px var(--acid-yellow)}
+@media(min-width:901px){
+  .hnav-item{transition:transform .26s,translate .2s}
+  .hnav-item:is(:hover,:focus-visible){translate:var(--pullX,0) var(--pullY,0)}
+  #view-home .home-persp-list:has(.hnav-item:hover) .hnav-item:not(:hover){filter:opacity(.65)}
+  .persp-front-stack::after{content:'';display:block;width:21%;height:4px;
+    background:linear-gradient(90deg,#d8ff00 68%,transparent 68% 74%,#38e4ff 74% 88%,transparent 88% 94%,#38e4ff 94%);
+    transform:translateZ(120px) skew(-28deg,-2deg);margin:6px 0 0 8px}
+}
+@media(max-width:900px){.hnav-item::after{display:none}.lunar-index{font-size:25px}}
+@media(prefers-reduced-motion:no-preference){
+  #view-profile.active .pfloat-card,#view-depth.active .depth-hero-card-wrap,
+  #view-tarot.active .tarot-card-slot{animation:unfold .65s cubic-bezier(.2,.8,.2,1) backwards}
+  #view-tarot.active .slot-1{animation-delay:.08s}
+  #view-tarot.active .slot-2{animation-delay:.16s}
+  #view-tarot.active .slot-3{animation-delay:.24s}
+  @keyframes unfold{from{translate:0 60px;scale:.9;opacity:0}to{translate:0 0;scale:1;opacity:1}}
+}
+.flight .card-face-back{padding-block:9cqw}
+.flight .card-back-content{max-height:78%;overflow-wrap:anywhere}
+.flight .card-back-watermark{bottom:10%;line-height:1}
+.flight .card-face-back::after{inset:0}
+.flight .card-back-body{font-size:4.25cqw}
+#moon-aperture::after{opacity:.67}
+#arcana .card-face-back{background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--accent) 20%,transparent),transparent 67%),linear-gradient(158deg,#081736,#03081a)}
+@media(max-height:700px) and (min-width:721px){
+  .arc-caption small{display:none}
+}
+@media(max-width:720px) and (max-height:700px){
+  .arc-head b,.arc-caption small{display:none}
+  .arc-head{justify-content:flex-end}
+  .arc-caption strong{font-size:16px}
+}
+@media(max-height:570px){.guide{display:none}}

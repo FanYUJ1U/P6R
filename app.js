@@ -89,7 +89,10 @@
           <span class="card-ribbon-en">${card.ribbonEn}</span>
         </div>
       `;
-      slot.addEventListener('click', () => slot.classList.toggle('flipped'));
+      slot.tabIndex = 0;
+      slot.setAttribute('role','button');
+      slot.setAttribute('aria-haspopup','dialog');
+      slot.setAttribute('aria-label',card.numeral+' · '+card.backTitle);
       cardsContainer.appendChild(slot);
 
       const mItem = document.createElement('button');
@@ -108,10 +111,19 @@
           c.classList.toggle('highlighted', c.dataset.card === String(i));
         });
       };
-      mItem.addEventListener('mouseenter', activate);
-      mItem.addEventListener('click', () => {
-        activate();
-        slot.classList.toggle('flipped');
+      for (const target of [slot,mItem]) {
+        target.addEventListener('mouseenter',activate);
+        target.addEventListener('focus',activate);
+        target.addEventListener('click',() => {
+          activate();
+          window.inspectArcana(i,dict.tarotCards,currentLang);
+        });
+      }
+      slot.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (!e.repeat) slot.click();
+        }
       });
       menuContainer.appendChild(mItem);
     });

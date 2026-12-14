@@ -147,6 +147,12 @@ window.createStageFX = function createStageFX(canvas) {
     }
   }
 
+  const reflection = document.createElement('canvas');
+  reflection.width = 1060;
+  reflection.height = 120;
+  const ink = reflection.getContext('2d');
+  const title = document.querySelector('#persp-front-main');
+  let lastTitle;
   function drawWaterMirror(time, mix) {
     if (!allowCaustics) return;
     const isMobile = width <= 900;
@@ -177,6 +183,30 @@ window.createStageFX = function createStageFX(canvas) {
     lineGrad.addColorStop(1, 'rgba(56, 228, 255, 0)');
     ctx.fillStyle = lineGrad;
     ctx.fillRect(0, horizonY - 1, width, 1.8);
+
+    // Mirrored type refracted in horizontal strips below the horizon.
+    if (!isMobile && title) {
+      if (lastTitle !== title.textContent) {
+        lastTitle = title.textContent;
+        ink.clearRect(0,0,1060,120);
+        ink.font = '900 104px sans-serif';
+        ink.fillStyle = '#aeffff';
+        ink.textAlign = 'center';
+        ink.fillText(lastTitle,530,98,1040);
+      }
+      const span = Math.min(width * .43, height * .78);
+      const center = width * .505 + ptrX * 24;
+      const wave = reduceMotion ? 0 : time * .002;
+      for (let i=0;i<40;i++) {
+        const t=i/40;
+        const y=horizonY+height*(.024+t*.115);
+        const wake=Math.max(0,1-Math.abs(y-ptrPy)/95);
+        const dx=(Math.sin(i*.68+wave)+Math.cos(i*2.3-wave))*(3+12*t+12*wake);
+        ctx.globalAlpha=(.32+mix*.12)*(1-t*.85);
+        ctx.drawImage(reflection,0,117-i*3,1060,3,center-span/2+dx,y,span,height*.0029);
+      }
+      ctx.globalAlpha=1;
+    }
 
     // 3. Undulating Moon Reflection Column beneath the left moon aperture (Always active on Home!)
     const barCount = 19;
