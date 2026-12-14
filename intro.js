@@ -1,6 +1,6 @@
 /**
  * Deep Opening Animation Sequence Module.
- * Orchestrates a 3-act Persona 3 Reload x Arknights kinetic portal opening (~2.0s),
+ * Orchestrates a 3-act Persona 3 Reload x Arknights kinetic portal opening (~2.5s),
  * supporting instant skip and clean replay.
  */
 window.createIntroSequence = function createIntroSequence({ overlayEl, homeEl, stageFX }) {
@@ -65,20 +65,20 @@ window.createIntroSequence = function createIntroSequence({ overlayEl, homeEl, s
     overlayEl.classList.remove('is-hidden', 'phase-1', 'phase-2', 'phase-split');
     void overlayEl.offsetWidth; // Force reflow for clean replay
 
-    // Act I (0ms - 550ms): Lunar Phase Dial & Cyan Horizon Strike
+    // Act I (0ms - 760ms): Lunar Phase Dial & Cyan Horizon Strike
     overlayEl.classList.add('active', 'phase-1');
     setMoonStep(0);
-    schedule(() => setMoonStep(1), 100);
-    schedule(() => setMoonStep(2), 200);
-    schedule(() => setMoonStep(3), 300);
-    schedule(() => setMoonStep(4), 410);
+    schedule(() => setMoonStep(1), 135);
+    schedule(() => setMoonStep(2), 275);
+    schedule(() => setMoonStep(3), 415);
+    schedule(() => setMoonStep(4), 560);
 
-    // Act II (550ms - 1150ms): Diagonal Graphic Slashes & Oversized Kinetic Title
+    // Act II (760ms - 1570ms): Diagonal Graphic Slashes & Oversized Kinetic Title
     schedule(() => {
       overlayEl.classList.add('phase-2');
-    }, 550);
+    }, 760);
 
-    // Act III (1150ms - 1950ms): Diagonal Portal Split + Home Assembly + Water Burst
+    // Act III (1570ms - 2420ms): Diagonal Portal Split + Home Assembly + Water Burst
     schedule(() => {
       overlayEl.classList.add('phase-split');
       homeEl.classList.remove('is-entering');
@@ -88,12 +88,12 @@ window.createIntroSequence = function createIntroSequence({ overlayEl, homeEl, s
         const cy = window.innerWidth <= 900 ? window.innerHeight * 0.34 : window.innerHeight * 0.5;
         stageFX.spawnRipple(cx, cy, true);
       }
-    }, 1150);
+    }, 1570);
 
-    // Cleanup (2050ms)
+    // Cleanup (2460ms)
     schedule(() => {
       finishCleanly();
-    }, 2050);
+    }, 2460);
   }
 
   overlayEl.addEventListener('click', skip);

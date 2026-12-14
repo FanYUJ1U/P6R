@@ -232,10 +232,12 @@
     document.getElementById('about-proj-title').textContent = a.projSectionTitle;
     const projList = document.getElementById('about-proj-list');
     projList.innerHTML = '';
-    dict.projects.forEach((p, idx) => {
+    dict.projects.forEach((p) => {
       const div = document.createElement('div');
       div.className = 'profile-proj-item';
-      div.innerHTML = `<strong>0${idx + 1}.</strong> ${p.sub} — ${p.desc}`;
+      const title = p.sub.split(' · 正在搭建中')[0];
+      const summary = p.desc.replace(/^(?:【.*?】过往商业沉淀：|\[.*?\] )/, '');
+      div.innerHTML = `<strong>${title}</strong> ${summary}`;
       projList.appendChild(div);
     });
 
@@ -537,7 +539,7 @@
   };
   let transitioning = false;
 
-  function switchView(targetId) {
+  async function switchView(targetId) {
     if (transitioning) return;
     const current = document.querySelector('.view.active');
     const next = document.getElementById(targetId);
@@ -547,33 +549,37 @@
     const hudMeta = VIEW_HUD_TITLES[targetId] || { en: 'PHASE // NEXT', zh: '切换视图' };
     if (wipeHudLabel) wipeHudLabel.textContent = hudMeta.en;
     if (wipeHudSub) wipeHudSub.textContent = hudMeta.zh;
-    wipeCurtain.classList.remove('exit');
-    wipeCurtain.classList.add('active');
-
-    setTimeout(() => {
-      if (wipeHud) wipeHud.classList.add('active');
-    }, 90);
-
-    // Swap DOM views only after the luminous prism wave fully seals the viewport
-    setTimeout(() => {
-      current.classList.remove('active');
-      next.classList.add('active');
-      stageFX.setCausticsVisible(targetId === 'view-home');
-    }, 410);
-
-    setTimeout(() => {
-      if (wipeHud) wipeHud.classList.remove('active');
-      wipeCurtain.classList.remove('active');
-      wipeCurtain.classList.add('exit');
-    }, 540);
-
-    setTimeout(() => {
-      wipeCurtain.style.transition = 'none';
-      wipeCurtain.classList.remove('exit');
-      void wipeCurtain.offsetWidth;
-      wipeCurtain.style.transition = '';
-      transitioning = false;
-    }, 1030);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reverse = targetId === 'view-home';
+    const swipe = async (from,to,duration) => {
+      const layer = wipeCurtain.animate([from,to].map(x=>({
+        transform:'translateX('+(reverse?-x:x)+'%) skewX(-14deg)'
+      })),{duration,easing:'cubic-bezier(.65,0,.18,1)',fill:'forwards'});
+      await layer.finished;
+      wipeCurtain.style.transform = 'translateX('+(reverse?-to:to)+'%) skewX(-14deg)';
+      layer.cancel();
+    };
+    const order = ['view-home','view-depth','view-tarot','view-profile'].indexOf(targetId);
+    wipeCurtain.dataset.number = '0'+order;
+    wipeHud.querySelector('.wipe-hud-kicker').textContent='FANYUJIU    /    0'+order;
+    wipeHud.style.setProperty('--direction',reverse?'-1':'1');
+    current.inert = true;
+    if (!reduced) {
+      await swipe(-115,0,395);
+      wipeHud.classList.add('active');
+    }
+    current.classList.remove('active');
+    next.inert=false;
+    next.scrollTop=0;
+    next.classList.add('active');
+    stageFX.setCausticsVisible(targetId === 'view-home');
+    if (!reduced) {
+      await new Promise(done=>setTimeout(done,420));
+      wipeHud.classList.remove('active');
+      await swipe(0,115,480);
+      wipeCurtain.style.transform='';
+    }
+    transitioning=false;
   }
 
   document.querySelectorAll('[data-goto]').forEach((btn) => {

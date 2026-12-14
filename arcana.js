@@ -10,14 +10,14 @@
     <div class="flight"><div class="tilt"><div class="turn"></div></div></div>
     <div class="arc-tools">
       <button class="prev">←</button><button class="flip"></button>
-      <button class="zoom"></button><button class="next">→</button>
+      <button class="next">→</button>
     </div><div class="guide"></div>`;
   document.body.append(dialog);
   const el = selector => dialog.querySelector(selector);
   const flight = el('.flight'), tilt = el('.tilt'), turn = el('.turn');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const slots = () => [...document.querySelectorAll('.tarot-card-slot')];
-  let deck, index, en, origin, back, zoom, closing, drag, anim;
+  let deck, index, en, origin, back, closing, drag, anim;
   const label = (zh,english) => en ? english : zh;
   const clamp = v => Math.min(1,Math.max(-1,v));
   const set = (key,v) => dialog.style.setProperty('--'+key,v);
@@ -25,16 +25,11 @@
     drag = null;
     tilt.style.transform = '';
     set('sx','36%'); set('sy','18%');
-    set('panX','50%'); set('panY','50%');
   }
   function update() {
     dialog.classList.toggle('reverse',back);
-    dialog.classList.toggle('enlarged',zoom);
     el('.flip').textContent = back ? label('↺ 正面','↺ FRONT') : label('↻ 翻面','↻ FLIP');
-    el('.zoom').textContent = zoom ? label('− 还原','− RESET') : label('＋ 细看','＋ ZOOM');
-    el('.zoom').disabled = back;
-    el('.zoom').setAttribute('aria-pressed',String(zoom));
-    el('.guide').textContent = zoom ? label('在牌面拖动查看局部','DRAG TO EXPLORE') :
+    el('.guide').textContent =
       label('拖动检视  ·  轻点翻面  ·  点击空白收起','DRAG TO TILT  /  TAP TO FLIP  /  TAP OUTSIDE TO CLOSE');
     el('.card-face-front').setAttribute('aria-hidden',String(back));
     el('.card-face-back').setAttribute('aria-hidden',String(!back));
@@ -51,21 +46,21 @@
     turn.replaceChildren(...[...origin.querySelectorAll('.card-face')].map(f=>f.cloneNode(true)));
     turn.querySelectorAll('svg').forEach(svg=>svg.setAttribute('aria-hidden','true'));
     el('img').draggable = false;
-    back = zoom = false;
+    back = false;
     turn.style.transition = 'none';
     update();
     void turn.offsetWidth;
     turn.style.transition = '';
     slots().forEach(s=>s.classList.toggle('in-hand',s===origin));
   }
-  function fly(out) {
+  function fly(out,start) {
     anim?.cancel();
-    const a=origin.getBoundingClientRect(), b=flight.getBoundingClientRect();
+    const a=start || origin.getBoundingClientRect(), b=flight.getBoundingClientRect();
     const x=a.x+a.width/2-b.x-b.width/2, y=a.y+a.height/2-b.y-b.height/2;
     const from={transform:'translate('+x+'px,'+y+'px) scale('+a.width/b.width+','+a.height/b.height+') rotate('+[-8,-3,2,-9][index]+'deg)'};
     anim=flight.animate([from,{transform:'none'}],{
-      duration:reduced.matches?0:out?310:540,direction:out?'reverse':'normal',
-      easing:'cubic-bezier(.17,.84,.24,1)'});
+      duration:reduced.matches?0:out?410:580,direction:out?'reverse':'normal',
+      easing:out?'cubic-bezier(.38,0,.34,1)':'cubic-bezier(.2,.72,.19,1)'});
     return anim.finished;
   }
   window.inspectArcana = (n,cards,lang) => {
@@ -73,18 +68,21 @@
     deck=cards; en=lang==='en'; closing=false;
     for(const [sel,zh,english] of [['.exit','收起','Close'],['.prev','上一张','Previous'],['.next','下一张','Next']])
       el(sel).setAttribute('aria-label',label(zh,english));
+    const start = slots()[n].getBoundingClientRect();
     dialog.showModal();
     showCard(n);
+    void dialog.offsetWidth;
     dialog.classList.add('lit');
-    fly(false);
+    fly(false,start);
     el('.flip').focus({preventScroll:true});
   };
   async function close() {
     if(closing) return;
     closing=true;
-    if(back || zoom) {back=zoom=false;update();}
+    if(back) {back=false;update();}
     reset();
     dialog.classList.remove('lit');
+    if(!reduced.matches && turn.getAnimations().length) await new Promise(done=>setTimeout(done,140));
     await fly(true);
     origin.classList.remove('in-hand');
     dialog.close();
@@ -99,11 +97,10 @@
   }
   function flip() {
     if(closing) return;
-    zoom=false; back=!back; update();
+    back=!back; update();
   }
   el('.exit').onclick=close;
   el('.flip').onclick=flip;
-  el('.zoom').onclick=()=>{zoom=!zoom;update()};
   el('.prev').onclick=()=>step(-1);
   el('.next').onclick=()=>step(1);
   dialog.oncancel=e=>{e.preventDefault();close()};
@@ -125,22 +122,20 @@
     const y=clamp(2*(e.clientY-r.top)/r.height-1);
     if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;
     set('sx',50+x*50+'%');set('sy',50+y*50+'%');
-    if(zoom){
-      set('panX',50+x*50+'%');set('panY',50+y*50+'%');
-    }else if(!reduced.matches){
+    if(!reduced.matches){
       const k=drag?26:8;
       tilt.style.transform='rotateX('+-y*k*.7+'deg) rotateY('+x*k+'deg)';
     }
   };
   flight.onpointerup=e=>{
-    if(!drag||!e.isPrimary)return;
+    if(!drag||!e.isPrimary||closing)return;
     const tap=!drag.moved;
     drag=null;
     if(tap)flip();
-    else if(!zoom)reset();
+    else reset();
   };
   flight.onpointercancel=reset;
-  flight.onpointerleave=()=>{if(!drag&&!zoom)reset()};
+  flight.onpointerleave=()=>{if(!drag)reset()};
 })();
 
 (() => {
