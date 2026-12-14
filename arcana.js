@@ -17,7 +17,7 @@
   const flight = el('.flight'), tilt = el('.tilt'), turn = el('.turn');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const slots = () => [...document.querySelectorAll('.tarot-card-slot')];
-  let deck, index, en, origin, back, closing, drag, anim;
+  let thumbnail, deck, index, en, origin, back, closing, drag, anim;
   const label = (zh,english) => en ? english : zh;
   const clamp = v => Math.min(1,Math.max(-1,v));
   const set = (key,v) => dialog.style.setProperty('--'+key,v);
@@ -37,13 +37,13 @@
   }
   function showCard(n) {
     index = (n+deck.length)%deck.length;
-    origin = slots()[index];
+    origin = thumbnail || slots()[index];
     const card = deck[index];
     set('accent',['#56f4ff','#ffd470','#baabff','#dcff66'][index]);
     el('.arc-head span').textContent = '0'+(index+1)+' / 0'+deck.length;
     el('#arc-title').textContent = card.numeral;
     el('.arc-caption small').textContent = card.backTitle;
-    turn.replaceChildren(...[...origin.querySelectorAll('.card-face')].map(f=>f.cloneNode(true)));
+    turn.replaceChildren(...[...slots()[index].querySelectorAll('.card-face')].map(f=>f.cloneNode(true)));
     turn.querySelectorAll('svg').forEach(svg=>svg.setAttribute('aria-hidden','true'));
     el('img').draggable = false;
     back = false;
@@ -63,13 +63,15 @@
       easing:out?'cubic-bezier(.38,0,.34,1)':'cubic-bezier(.2,.72,.19,1)'});
     return anim.finished;
   }
-  window.inspectArcana = (n,cards,lang) => {
+  window.inspectArcana = (n,cards,lang,source=null) => {
     if(dialog.open) return;
+    thumbnail=source;
     deck=cards; en=lang==='en'; closing=false;
     for(const [sel,zh,english] of [['.exit','收起','Close'],['.prev','上一张','Previous'],['.next','下一张','Next']])
       el(sel).setAttribute('aria-label',label(zh,english));
-    const start = slots()[n].getBoundingClientRect();
+    const start = (thumbnail || slots()[n]).getBoundingClientRect();
     dialog.showModal();
+    if(thumbnail) thumbnail.classList.add("in-hand");
     showCard(n);
     void dialog.offsetWidth;
     dialog.classList.add('lit');

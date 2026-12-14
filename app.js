@@ -216,20 +216,24 @@
     document.getElementById('about-cap-title').textContent = a.capSectionTitle;
     const capList = document.getElementById('about-cap-list');
     capList.innerHTML = '';
-    dict.tarotCards.forEach((c) => {
-      const div = document.createElement('div');
-      div.className = 'profile-cap-item';
-      div.innerHTML = `
-        <div class="profile-cap-head">
-          <span>${c.backTitle}</span>
-          <span class="profile-cap-tools">${c.footer}</span>
-        </div>
-        <p class="profile-cap-desc">${c.backBody}</p>
-      `;
-      capList.appendChild(div);
+    document.getElementById('inspect-tip').textContent = currentLang === 'en' ? 'SELECT TO INSPECT ↗' : '点击卡牌检视能力 ↗';
+    dict.tarotCards.forEach((c,i) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'dossier-skill';
+      item.setAttribute('aria-haspopup','dialog');
+      item.setAttribute('aria-label',c.backTitle+' · '+c.numeral);
+      item.innerHTML = `
+        <span class="miniature"><img alt="" src="${c.img}" />
+          <b>${c.numeral.split(' ')[0]}</b>
+        </span>
+        <strong>${c.ribbonZh}</strong>
+        <small>${c.footer}</small>`;
+      item.onclick = () => window.inspectArcana(i,dict.tarotCards,currentLang,item.querySelector('.miniature'));
+      capList.appendChild(item);
     });
 
-    document.getElementById('about-proj-title').textContent = a.projSectionTitle;
+    document.getElementById('about-proj-title').textContent = a.projSectionTitle.split(/[（(]/)[0];
     const projList = document.getElementById('about-proj-list');
     projList.innerHTML = '';
     dict.projects.forEach((p) => {
