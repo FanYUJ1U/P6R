@@ -137,11 +137,7 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
 }
 @media(max-width:900px){.hnav-item::after{display:none}.lunar-index{font-size:25px}}
 @media(prefers-reduced-motion:no-preference){
-  #view-profile.active .pfloat-card,#view-depth.active .depth-hero-card-wrap,
-  #view-tarot.active .tarot-card-slot{animation:unfold .65s cubic-bezier(.2,.8,.2,1) backwards}
-  #view-tarot.active .slot-1{animation-delay:.08s}
-  #view-tarot.active .slot-2{animation-delay:.16s}
-  #view-tarot.active .slot-3{animation-delay:.24s}
+  #view-profile.active .pfloat-card{animation:unfold .65s cubic-bezier(.2,.8,.2,1) backwards}
   @keyframes unfold{from{translate:0 60px;scale:.9;opacity:0}to{translate:0 0;scale:1;opacity:1}}
 }
 .flight .card-face-back{padding-block:9cqw}
@@ -299,3 +295,14 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
   .ribbon-white{top:40%}
   .ribbon-yellow{top:58%}
 }
+
+/* The real slots carry the animation so their landing positions follow the grid. */
+#view-tarot.dealing{z-index:60;transform:none;transition:none;overflow:hidden}
+.deal-sky{position:absolute;inset:0;z-index:12;background:radial-gradient(ellipse at center,#074df2,#021453 76%);display:grid;place-items:center;pointer-events:none}
+.deal-sky svg{width:min(94vw,88vh);overflow:visible}
+.dealing .card-face-back{background:repeating-conic-gradient(from 10deg,#092061 0deg 3deg,#0b276c 3deg 6deg);border:3px solid #050c22;box-shadow:4px 6px 0 #050c22}
+.dealing .card-face-back>*{visibility:hidden}
+.dealing .card-face-back::before,.dealing .card-face-back::after{position:absolute;display:grid;place-items:center;content:"";inset:4%;border:1px solid #ffe288;opacity:1;background:none;transform:none}
+.dealing .card-face-back::after{content:"✦";inset:19% 9%;border-radius:50%;font:clamp(46px,8vh,104px)/1 serif;color:#fff29a;box-shadow:0 0 0 5px #092061,0 0 0 6px #63faff}
+.dealing .tarot-card-slot{transition:none}
+#view-tarot.active{transform:none}

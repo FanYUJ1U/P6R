@@ -118,7 +118,7 @@ const orbit = (() => {
     const luna=find('.luna'), b=luna.getBoundingClientRect();
     home.classList.remove('active');
     if(reduced.matches)return;
-    const opts={duration:850,easing:'cubic-bezier(.2,.7,.2,1)'};
+    const opts={duration:1450,easing:'cubic-bezier(.35,.05,.15,1)'};
     const x=a.left+a.width/2-b.left-b.width/2,y=a.top+a.height/2-b.top-b.height/2;
     luna.animate([{transform:'translate('+x+'px,'+y+'px) scale('+a.width/b.width+')'},{transform:'none'}],opts);
     luna.firstElementChild.animate([{transform:'translate(110%,-50%)'},{transform:'none'}],opts);

@@ -479,6 +479,59 @@
   };
   let transitioning = false;
 
+  async function dealTarot(current,next) {
+    const sky=document.createElement('div');
+    sky.className='deal-sky';
+    sky.setAttribute('aria-hidden','true');
+    sky.innerHTML=`<svg viewBox="-200 -200 400 400" fill="none" stroke="#85edff" stroke-width=".7">
+      <circle r="174" stroke-dasharray="1 5.07" stroke-width="8"/>
+      <circle r="163"/><circle r="126" stroke="#fff398"/>
+      <path d="M0 -161 161 0 0 161 -161 0Z M-114 -114H114V114H-114Z"/>
+      <ellipse rx="249" ry="80" transform="rotate(-22)"/>
+      <path d="M-185 0h370M0 -185v370" stroke-dasharray="2 6"/>
+      <g fill="#eeff68" stroke="none">${[0,90,180,270].map(a=>'<path transform="rotate('+a+')" d="M0 -185 Q2 -163 17 -161 Q2 -159 0 -137 Q-2 -159 -17 -161 Q-2 -163 0 -185"/>').join('')}</g>
+    </svg>`;
+    const motions=[];
+    function play(el,frames,duration,delay=0,easing='cubic-bezier(.22,.72,.22,1)'){
+      motions.push(el.animate(frames,{duration,delay,easing,fill:'both'}));
+    }
+    current.inert=next.inert=true;
+    next.prepend(sky);
+    next.classList.add('dealing','active');
+    next.scrollTop=0;
+    try {
+      play(next,[{opacity:0},{opacity:1}],430,0,'ease-in-out');
+      play(sky,[{opacity:1},{opacity:0}],660,740,'ease-in-out');
+      play(sky.firstChild,[{transform:'scale(.54) rotate(-38deg)'},{transform:'scale(1.18) rotate(12deg)'}],1450);
+      const cards=[...next.querySelectorAll('.tarot-card-slot')];
+      const bounds=cards.map(el=>el.getBoundingClientRect());
+      cards.forEach((el,i)=>{
+        const b=bounds[i], k=i-1.5;
+        const dx=innerWidth/2-b.left-b.width/2,dy=innerHeight/2-b.top-b.height/2;
+        const pose=(x,y,r,s)=>({translate:x+'px '+y+'px',rotate:r+'deg',scale:String(s)});
+        const stack=pose(dx,dy,k*3,.84);
+        const fan=pose(dx+k*Math.min(innerWidth*.117,155),dy+Math.abs(k)*24-25,k*14,.89);
+        play(el,[{...pose(dx,dy+85,-18,.62),opacity:0},{...stack,opacity:1,offset:.43},fan],780,90+i*30);
+        play(el,[fan,pose(0,0,0,1)],780,870+i*84,'cubic-bezier(.32,.04,.15,1)');
+        motions.at(-1).effect.updateTiming({fill:'forwards'});
+        play(el.querySelector('.card-flipper'),[{transform:'rotateY(-180deg)'},{transform:'rotateY(0deg)'}],620,870+i*84,'ease-in-out');
+        play(el.querySelector('.card-ribbon-tag'),[{opacity:0,translate:'18px 0'},{opacity:1,translate:'0 0'}],330,1280+i*84);
+      });
+      next.querySelectorAll('.pmenu-item,.tarot-title-lockup,.subpage-nav-bar').forEach((el,i)=>{
+        play(el,[{opacity:0,translate:'45px 0'},{opacity:1,translate:'0 0'}],500,1010+i*72);
+      });
+      await Promise.all(motions.map(m=>m.finished));
+    } finally {
+      current.classList.remove('active');
+      motions.forEach(m=>m.cancel());
+      sky.remove();
+      next.classList.remove('dealing');
+      next.inert=false;
+      stageFX.setCausticsVisible(false);
+      transitioning=false;
+    }
+  }
+
   async function switchView(targetId) {
     if (transitioning) return;
     const current = document.querySelector('.view.active');
@@ -486,6 +539,9 @@
     if (!next || current === next) return;
 
     transitioning = true;
+    if(targetId==='view-tarot' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      return dealTarot(current,next);
+    }
     if (targetId === 'view-depth' && current.id === 'view-home') {
       current.inert = true;
       next.inert = false;
