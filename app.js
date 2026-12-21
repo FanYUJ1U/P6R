@@ -588,6 +588,71 @@
     }
   }
 
+  async function returnThroughEclipse(current,home) {
+    current.inert=home.inert=true;
+    const layers=[];
+    const layer=name=>{
+      const node=document.createElement('div');
+      node.className='return-'+name;
+      node.setAttribute('aria-hidden','true');
+      document.body.append(node);
+      layers.push(node);
+      return node;
+    };
+    const rim=layer('rim'), sky=layer('sky'), dial=layer('dial');
+    dial.innerHTML=`<svg viewBox="-150 -150 300 300" fill="none" stroke="#76edff">
+      <circle r="130" stroke-width="5" stroke-dasharray="1 5.807"/>
+      <circle r="122" stroke-width=".55"/>
+      <ellipse rx="178" ry="42" transform="rotate(-24)" stroke-width=".9"/>
+      <path d="M-167 0H167M0 -151V151" stroke-dasharray="2 5" opacity=".6"/>
+      <path fill="#e1ff00" stroke="none" d="M155-89Q153-68 133-67Q153-66 155-45Q157-66 177-67Q157-68 155-89Z"/>
+      <circle cx="-154" cy="66" r="4" fill="#e1ff00" stroke="none"/>
+    </svg><div><i></i></div>`;
+    const ease='cubic-bezier(.5,.04,.2,1)';
+    const play=(el,frames,duration,delay=0,easing=ease)=>
+      el.animate(frames,{duration,delay,easing,fill:'both'}).finished;
+    const size=dial.offsetWidth;
+    const radius=Math.hypot(innerWidth,innerHeight)*.56;
+    const full=2*radius;
+    for(const node of [rim,sky])node.style.width=full+'px';
+    const reveal=()=>{
+      current.classList.remove('active');
+      home.scrollTop=0;
+      home.classList.add('active');
+      stageFX.setCausticsVisible(true);
+    };
+    try {
+      play(rim,[{scale:0},{scale:1}],610);
+      play(dial,[{opacity:0,scale:'.34'},{opacity:1,scale:'1'}],520,85);
+      play(dial.querySelector('svg'),[{rotate:'-48deg'},{rotate:'36deg'}],1750,0,'linear');
+      play(dial.querySelector('i'),[
+        {translate:'-106% 0',offset:0},{translate:'-2% 0',offset:.48},
+        {translate:'2% 0',offset:.55},{translate:'106% 0'}
+      ],1280,176,'ease-in-out');
+      await play(sky,[{scale:0},{scale:1}],610,52);
+      reveal();
+      // Let the home layout settle under totality before measuring its live moon.
+      await new Promise(resolve=>setTimeout(resolve,255));
+      const box=moonAperture.getBoundingClientRect();
+      const x=box.left+box.width/2-innerWidth/2;
+      const y=box.top+box.height/2-innerHeight/2;
+      const dest=x+'px '+y+'px';
+      const collapse=[{scale:1,translate:'0px 0px'},{scale:box.width/full,translate:dest}];
+      const vanish=[{opacity:1,offset:0},{opacity:1,offset:.61},{opacity:0}];
+      for(const node of [sky,rim]){
+        play(node,collapse,810,node===rim?0:42);
+        play(node,vanish,830);
+      }
+      play(dial,[{translate:'0px 0px',scale:1},{translate:dest,scale:box.width/size}],810);
+      await play(dial,vanish,850);
+    } finally {
+      if(!home.classList.contains('active'))reveal();
+      layers.forEach(el=>el.remove());
+      home.inert=false;
+      transitioning=false;
+    }
+  }
+
   async function switchView(targetId) {
     if (transitioning) return;
     const current = document.querySelector('.view.active');
@@ -595,6 +660,9 @@
     if (!next || current === next) return;
 
     transitioning = true;
+    if(targetId==='view-home' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      return returnThroughEclipse(current,next);
+    }
     if(targetId==='view-profile' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
       return revealProfile(current,next);
     }

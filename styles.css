@@ -2897,3 +2897,18 @@ html[lang="en"] .persp-front-main {
   #view-home .persp-mid { font-size: min(17px,4vw); }
   #view-home .persp-back { font-size: min(34px,8.2vw); }
 }
+
+/* HOME — the difference layer stays outside the app's isolated stacking contexts. */
+.return-rim,.return-sky,.return-dial{
+  position:fixed;inset:0;margin:auto;aspect-ratio:1;height:auto;
+  border-radius:50%;pointer-events:none;z-index:1100;
+  left:50%;top:50%;right:auto;bottom:auto;margin:0;
+  transform:translate(-50%,-50%);transform-origin:0 0;
+}
+.return-rim{background:#fff;mix-blend-mode:difference}
+.return-sky{background:radial-gradient(circle,#003cc0 0,#031849 25%,#01091d 67%);z-index:1101}
+.return-dial{width:min(44vmin,550px);z-index:1102}
+.return-dial svg{position:absolute;width:150%;height:150%;inset:-25%;overflow:visible}
+.return-dial div{position:absolute;inset:0;overflow:hidden;border-radius:50%;background:#fff;
+ box-shadow:0 0 0 2px #d8ffff,0 0 12px 3px #38e4ff,0 0 65px #008fff}
+.return-dial i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 65% 48%,#000619 40%,#031346 84%,#0a48b1)}
