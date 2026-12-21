@@ -1,107 +1,70 @@
-/**
- * Deep Opening Animation Sequence Module.
- * Orchestrates a 3-act Persona 3 Reload x Arknights kinetic portal opening (~2.5s),
- * supporting instant skip and clean replay.
- */
-window.createIntroSequence = function createIntroSequence({ overlayEl, homeEl, stageFX }) {
-  const phaseTextEl = overlayEl.querySelector('#intro-phase-code');
-  const moonDots = overlayEl.querySelectorAll('.intro-moon-dot');
-  const timers = [];
-  let running = false;
-
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function clearTimers() {
-    while (timers.length) {
-      clearTimeout(timers.pop());
-    }
+window.createIntroSequence = function createIntroSequence({overlayEl,homeEl,stageFX}) {
+  const find=s=>overlayEl.querySelector(s);
+  const track=find('.rise-track');
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let active=false;
+  const timers=[],animations=[];
+  function animate(node,frames,duration,delay=0,easing='cubic-bezier(.22,.74,.22,1)'){
+    animations.push(node.animate(frames,{duration,delay,easing,fill:'both'}));
   }
-
-  function schedule(fn, ms) {
-    timers.push(setTimeout(fn, ms));
-  }
-
-  function setMoonStep(step) {
-    const labels = ['01 // NEW', '02 // CRESCENT', '03 // HALF', '04 // GIBBOUS', '05 // FULL MOON'];
-    if (phaseTextEl) phaseTextEl.textContent = labels[step] || labels[4];
-    moonDots.forEach((dot, idx) => {
-      dot.classList.toggle('active', idx <= step);
-      dot.classList.toggle('full-hit', step === 4 && idx === 4);
-    });
-  }
-
-  function finishCleanly() {
-    clearTimers();
-    running = false;
-    document.body.classList.remove('intro-active');
-    overlayEl.classList.remove('active', 'phase-1', 'phase-2', 'phase-split');
-    overlayEl.classList.add('is-hidden');
+  function at(ms,fn){timers.push(setTimeout(fn,ms))}
+  function assemble(){
     homeEl.classList.remove('is-entering');
     homeEl.classList.add('is-ready');
   }
-
-  function skip() {
-    if (!running && overlayEl.classList.contains('is-hidden')) return;
-    finishCleanly();
-    if (stageFX) {
-      stageFX.spawnRipple(window.innerWidth * 0.38, window.innerHeight * 0.5, true);
-    }
+  function skip(){
+    if(!active)return;
+    active=false;
+    timers.splice(0).forEach(id=>clearTimeout(id));
+    overlayEl.classList.add('is-hidden');
+    overlayEl.classList.remove('active');
+    animations.splice(0).forEach(a=>a.cancel());
+    document.body.classList.remove('intro-active');
+    homeEl.inert=false;
+    assemble();
   }
-
-  function play() {
-    clearTimers();
-    if (reduceMotion) {
-      finishCleanly();
-      return;
-    }
-
-    running = true;
+  function play(){
+    if(active)return;
+    active=true;
+    if(motion.matches){skip();return}
     document.body.classList.add('intro-active');
-
-    // Reset Home stage & Intro overlay cleanly
+    homeEl.inert=true;
     homeEl.classList.remove('is-ready');
     homeEl.classList.add('is-entering');
-
-    overlayEl.classList.remove('is-hidden', 'phase-1', 'phase-2', 'phase-split');
-    void overlayEl.offsetWidth; // Force reflow for clean replay
-
-    // Act I (0ms - 760ms): Lunar Phase Dial & Cyan Horizon Strike
-    overlayEl.classList.add('active', 'phase-1');
-    setMoonStep(0);
-    schedule(() => setMoonStep(1), 135);
-    schedule(() => setMoonStep(2), 275);
-    schedule(() => setMoonStep(3), 415);
-    schedule(() => setMoonStep(4), 560);
-
-    // Act II (760ms - 1570ms): Diagonal Graphic Slashes & Oversized Kinetic Title
-    schedule(() => {
-      overlayEl.classList.add('phase-2');
-    }, 760);
-
-    // Act III (1570ms - 2420ms): Diagonal Portal Split + Home Assembly + Water Burst
-    schedule(() => {
-      overlayEl.classList.add('phase-split');
-      homeEl.classList.remove('is-entering');
-      homeEl.classList.add('is-ready');
-      if (stageFX) {
-        const cx = window.innerWidth <= 900 ? window.innerWidth * 0.5 : window.innerWidth * 0.38;
-        const cy = window.innerWidth <= 900 ? window.innerHeight * 0.34 : window.innerHeight * 0.5;
-        stageFX.spawnRipple(cx, cy, true);
-      }
-    }, 1570);
-
-    // Cleanup (2460ms)
-    schedule(() => {
-      finishCleanly();
-    }, 2460);
+    overlayEl.classList.remove('is-hidden');
+    overlayEl.classList.add('active');
+    animate(track,[{scale:'.22',opacity:0},{scale:'1',opacity:1}],960);
+    animate(find('.rise-track svg'),[{rotate:'-88deg'},{rotate:'4deg'}],2560,0,'cubic-bezier(.19,.56,.44,1)');
+    animate(find('.rise-disc i'),[{translate:'-1% 0'},{translate:'-104% 0'}],1020,80,'ease-in-out');
+    animate(find('#intro-kicker'),[{translate:'-40% 0',opacity:0},{translate:'0 0',opacity:1}],600,170);
+    overlayEl.querySelectorAll('.rise-type').forEach(node=>{
+      animate(node.firstElementChild,[
+        {translate:'-14% 4%',clipPath:'inset(0 100% 0 0)',offset:0},
+        {translate:'0 0',clipPath:'inset(0 0% 0 0)',offset:.39},
+        {translate:'0 0',clipPath:'inset(0 0% 0 0)',offset:.72},
+        {translate:'12% -3%',clipPath:'inset(0 0% 0 100%)',offset:1}
+      ],1470,640,'ease-in-out');
+    });
+    at(1520,assemble);
+    at(2040,()=>{
+      const b=homeEl.querySelector('#moon-aperture').getBoundingClientRect();
+      const x=b.left+b.width/2,y=b.top+b.height/2;
+      const center=x+'px '+y+'px';
+      const dx=x-innerWidth/2,dy=y-innerHeight/2;
+      const ease='cubic-bezier(.5,.04,.16,1)';
+      animate(track,[{translate:'-50% -50%',scale:1},
+        {translate:'calc(-50% + '+dx+'px) calc(-50% + '+dy+'px)',scale:b.width/track.offsetWidth}],800,0,ease);
+      animate(overlayEl,[
+        {clipPath:'circle(75vmax at 50% 50%)',opacity:1},
+        {clipPath:'circle('+b.width/2+'px at '+center+')',opacity:1}
+      ],800,0,ease);
+      animate(overlayEl,[{opacity:1},{opacity:0}],320,530,'ease-in-out');
+      if(stageFX)at(620,()=>stageFX.spawnRipple(x,y,true));
+      at(860,skip);
+    });
   }
-
-  overlayEl.addEventListener('click', skip);
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && running) {
-      skip();
-    }
-  });
-
-  return { play, skip };
+  overlayEl.addEventListener('click',skip);
+  window.addEventListener('keydown',e=>{if(e.key==='Escape')skip()});
+  motion.addEventListener('change',()=>{if(motion.matches)skip()});
+  return {play,skip};
 };

@@ -216,287 +216,28 @@ html, body {
   opacity: 0;
 }
 
-.intro-half {
-  position: absolute;
-  inset: 0;
-  transition: transform 0.72s cubic-bezier(0.77, 0, 0.175, 1);
-  will-change: transform;
+#intro-overlay{
+  --diameter:min(58vh,63vw);
+  isolation:isolate;background:#003fe6;
+  color:white;cursor:pointer;
 }
-
-.intro-half-top {
-  background: #040A1C;
-  clip-path: polygon(0 0, 100% 0, 100% 42%, 0 66%);
+#intro-overlay.active{animation:daybreak 1.4s ease-out both}
+@keyframes daybreak{from{background:#020a25}to{background:#003fe6}}
+.rise-track{position:absolute;top:50%;left:50%;translate:-50% -50%;width:var(--diameter);aspect-ratio:1}
+.rise-track svg{position:absolute;width:140%;height:140%;left:-20%;top:-20%;overflow:visible}
+.rise-disc,.rise-disc i{position:absolute;inset:0;border-radius:50%}
+.rise-disc{overflow:hidden;background:#fff;box-shadow:0 0 0 2px #74faff,0 0 40px #008bff}
+.rise-disc i{background:#041647}
+.rise-type{position:absolute;inset:0;display:grid;place-items:center;fill:white}
+.rise-negative{fill:#031238;clip-path:circle(calc(var(--diameter) / 2) at center)}
+.rise-type svg{width:min(96vw,190vh);overflow:visible;transform:rotate(-7deg) skew(-10deg)}
+.rise-type text{font:800 182px var(--font-display);letter-spacing:-.035em}
+#intro-kicker,.intro-skip-tip{position:absolute;right:4vw;bottom:max(5vh,env(safe-area-inset-bottom));font:700 clamp(11px,1.1vw,18px) var(--font-mono);letter-spacing:.1em;color:white}
+#intro-kicker{inset:5vh auto auto 4vw;color:#041336;background:#daff00;transform:skew(-11deg);padding:.45em 1em}
+@media(max-aspect-ratio:4/5){
+  #intro-overlay{--diameter:72vw}
+  .rise-type svg{width:99vw;transform:rotate(-9deg) skew(-10deg) scaleY(1.55)}
 }
-
-.intro-half-bottom {
-  background: #061336;
-  clip-path: polygon(0 65.5%, 100% 41.5%, 100% 100%, 0 100%);
-}
-
-.intro-top-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(56, 228, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 228, 255, 0.08) 1px, transparent 1px);
-  background-size: 80px 80px;
-}
-
-.intro-bottom-stripe {
-  position: absolute;
-  left: -10%;
-  right: -10%;
-  top: 53%;
-  height: 6px;
-  background: var(--cyan-ice);
-  transform: rotate(-13.5deg);
-}
-
-.intro-overlay.phase-split .intro-half-top {
-  transform: translate3d(-110%, -110%, 0);
-}
-
-.intro-overlay.phase-split .intro-half-bottom {
-  transform: translate3d(110%, 110%, 0);
-}
-
-/* Act I: Lunar Phase Dial & Cyan Horizon Beam */
-.intro-act-1 {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.25s ease, transform 0.35s ease;
-}
-
-.intro-horizon-beam {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, transparent 0%, var(--cyan-ice) 20%, var(--acid-yellow) 50%, var(--cyan-ice) 80%, transparent 100%);
-  transform: scaleX(0);
-}
-
-.intro-overlay.phase-1 .intro-horizon-beam {
-  animation: introBeamZip 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes introBeamZip {
-  0% { transform: scaleX(0); opacity: 1; }
-  100% { transform: scaleX(1); opacity: 0.9; }
-}
-
-.intro-dial-wrap {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  transform: scale(0.7);
-  opacity: 0;
-}
-
-.intro-overlay.phase-1 .intro-dial-wrap {
-  animation: introDialPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes introDialPop {
-  0% { transform: scale(0.6) rotate(-30deg); opacity: 0; }
-  100% { transform: scale(1) rotate(0deg); opacity: 1; }
-}
-
-.intro-dial-svg {
-  width: 150px;
-  height: 150px;
-}
-
-.intro-phase-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: var(--ink-black);
-  border: 2px solid var(--cyan-ice);
-  padding: 6px 16px;
-  transform: skewX(-12deg);
-}
-
-.intro-moon-dots {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transform: skewX(12deg);
-}
-
-.intro-moon-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  transition: background 0.12s ease, transform 0.12s ease;
-}
-
-.intro-moon-dot.active {
-  background: var(--cyan-ice);
-  border-color: var(--cyan-ice);
-}
-
-.intro-moon-dot.full-hit {
-  background: var(--acid-yellow);
-  border-color: var(--acid-yellow);
-  transform: scale(1.35);
-}
-
-.intro-phase-code {
-  transform: skewX(12deg);
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  color: var(--stark-white);
-  min-width: 120px;
-}
-
-.intro-overlay.phase-2 .intro-act-1,
-.intro-overlay.phase-split .intro-act-1 {
-  opacity: 0;
-  transform: scale(1.18);
-  pointer-events: none;
-}
-
-/* Act II: Multi-Ribbon Diagonal Slashes & Title Slam */
-.intro-act-2 {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease;
-}
-
-.intro-overlay.phase-2 .intro-act-2 {
-  opacity: 1;
-}
-
-.intro-overlay.phase-split .intro-act-2 {
-  opacity: 0;
-  transform: scale(1.12);
-  transition: opacity 0.28s ease, transform 0.4s ease;
-}
-
-.intro-slash-ribbon {
-  position: absolute;
-  left: -20%;
-  width: 140%;
-  transform: rotate(-13.5deg) scaleX(0);
-  transform-origin: left center;
-}
-
-.ribbon-cobalt {
-  top: 34%;
-  height: 22vh;
-  background: var(--p3-cobalt);
-}
-
-.ribbon-yellow {
-  top: 56%;
-  height: 16px;
-  background: var(--acid-yellow);
-}
-
-.ribbon-white {
-  top: 29%;
-  height: 12px;
-  background: var(--stark-white);
-}
-
-.intro-overlay.phase-2 .ribbon-cobalt {
-  animation: ribbonSwipe 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-.intro-overlay.phase-2 .ribbon-white {
-  animation: ribbonSwipe 0.36s cubic-bezier(0.16, 1, 0.3, 1) 0.06s forwards;
-}
-.intro-overlay.phase-2 .ribbon-yellow {
-  animation: ribbonSwipe 0.36s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
-}
-
-@keyframes ribbonSwipe {
-  0% { transform: rotate(-13.5deg) scaleX(0); }
-  100% { transform: rotate(-13.5deg) scaleX(1); }
-}
-
-.intro-title-stage {
-  position: relative;
-  z-index: 5;
-  text-align: center;
-  transform: skewX(-10deg) translateY(24px);
-  opacity: 0;
-}
-
-.intro-overlay.phase-2 .intro-title-stage {
-  animation: titleSlam 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
-}
-
-@keyframes titleSlam {
-  0% { transform: skewX(-10deg) translateX(-110px) scale(1.14); opacity: 0; }
-  100% { transform: skewX(-10deg) translateX(0) scale(1); opacity: 1; }
-}
-
-.intro-kicker {
-  display: inline-block;
-  background: var(--ink-black);
-  color: var(--acid-yellow);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 20px;
-  letter-spacing: 0.24em;
-  padding: 4px 18px;
-  margin-bottom: 10px;
-}
-
-.intro-hero-zh-wrap {
-  position: relative;
-  display: block;
-}
-
-.intro-hero-zh-ghost {
-  position: absolute;
-  inset: 0;
-  font-family: var(--font-sans);
-  font-weight: 900;
-  font-size: clamp(58px, 11vh, 118px);
-  letter-spacing: 0.1em;
-  color: var(--cyan-ice);
-  transform: translate(10px, 6px);
-  opacity: 0.72;
-}
-
-.intro-hero-zh {
-  position: relative;
-  font-family: var(--font-sans);
-  font-weight: 900;
-  font-size: clamp(58px, 11vh, 118px);
-  letter-spacing: 0.1em;
-  color: var(--stark-white);
-  text-shadow: 8px 8px 0 var(--ink-black);
-}
-
-.intro-skip-tip {
-  position: absolute;
-  right: 36px;
-  bottom: 24px;
-  z-index: 6;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  color: rgba(255, 255, 255, 0.55);
-}
-
 /* ============================================================
    IMMERSIVE LUMINOUS AZURE-PRISM VIEW TRANSITION
 ============================================================ */
@@ -2610,22 +2351,6 @@ html[lang="en"] .persp-front-main {
 
   .replay-intro-btn {
     display: none;
-  }
-
-  .intro-dial-svg {
-    width: 116px;
-    height: 116px;
-  }
-
-  .intro-kicker {
-    font-size: 13px;
-    letter-spacing: 0.14em;
-  }
-
-  .intro-hero-zh,
-  .intro-hero-zh-ghost {
-    font-size: clamp(42px, 12.5vw, 64px);
-    white-space: nowrap;
   }
 
   .lang-btn-inner {

@@ -233,30 +233,13 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
 #view-profile.active .pfloat-c{animation-delay:.12s}
 #view-profile.active .pfloat-d{animation-delay:.18s}
 
-/* Opening: dial, orbital title, diagonal reveal. */
-.intro-half-top{background:radial-gradient(ellipse at 46% 65%,#053cb5,#041435 66%)}
-.intro-half-bottom{background:linear-gradient(125deg,#082b85,#03091f 80%)}
-.intro-half{transition:transform .86s cubic-bezier(.64,.02,.18,1)}
-.intro-overlay.phase-split .intro-half-top{transform:translate3d(-16%,-79%,0)}
-.intro-overlay.phase-split .intro-half-bottom{transform:translate3d(16%,79%,0)}
-.intro-overlay.phase-split .intro-skip-tip{opacity:0}
-.intro-dial-svg{width:min(25vh,45vw);height:auto}
-.intro-overlay.active .intro-dial-svg line{transform-origin:center;animation:sweep .75s cubic-bezier(.2,.65,.4,1)}
-@keyframes sweep{from{transform:rotate(-300deg)}to{transform:rotate(0)}}
-.intro-dial-wrap::before,.wipe-base-wave::after{
+.wipe-base-wave::after{
   content:'';position:absolute;top:50%;left:50%;translate:-50% -50%;
   width:min(85vmin,880px);aspect-ratio:1;border-radius:50%;
   background:repeating-conic-gradient(#8eeaff 0 .35deg,transparent .35deg 3deg);
   mask:radial-gradient(closest-side,transparent 68%,black 68% 68.5%,transparent 69% 92%,black 92% 97%,transparent 97%);
   opacity:.46;pointer-events:none
 }
-.intro-overlay.active .intro-dial-wrap::before{animation:dialFocus 1.05s ease-out both}
-@keyframes dialFocus{from{scale:.62;rotate:-25deg;opacity:0}to{scale:1.12;rotate:12deg;opacity:.6}}
-.intro-hero-zh,.intro-hero-zh-ghost{font-size:min(8.2vw,14vh);letter-spacing:.015em;white-space:nowrap}
-.intro-kicker{font-size:clamp(11px,1.3vw,21px)}
-.intro-overlay.phase-2 .intro-title-stage{animation:typeOpen .57s cubic-bezier(.16,.74,.22,1) both}
-@keyframes typeOpen{from{clip-path:inset(0 100% 0 0);transform:skew(-10deg) translateX(-5vw);opacity:.45}to{clip-path:inset(-15%);transform:skew(-10deg);opacity:1}}
-.intro-overlay.phase-split .intro-act-2{transform:translateY(-3vh) scale(1.035);transition:opacity .32s ease,transform .48s ease}
 .wipe-curtain{transition:none}
 .wipe-base-wave{background:linear-gradient(90deg,#061640 5%,#003cbe 44%,#0052e1 74%,#10b6ff)}
 .wipe-base-wave::after{width:67vmin;opacity:.32;transform:skewX(14deg)}
@@ -269,15 +252,9 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
 .wipe-hud-kicker{color:#deff29}
 .wipe-hud.active .wipe-hud-line{width:min(570px,72vw);transition:width .32s ease-out}
 @media(prefers-reduced-motion:reduce){
-  #arcana::before,.view,.intro-half{transition:none!important}
+  #arcana::before,.view{transition:none!important}
   #view-profile.active .pfloat-card,#view-home.is-ready *{animation:none!important}
 }
-.intro-slash-ribbon{translate:0 16.8vw}
-.ribbon-cobalt{top:40%;height:23vh}
-.ribbon-white{top:36%;height:clamp(3px,.7vh,8px)}
-.ribbon-yellow{top:63%;height:clamp(4px,.95vh,10px)}
-.intro-hero-zh{ text-shadow:.055em .055em 0 #031131 }
-.intro-hero-zh-ghost{transform:translate(.09em,.06em)}
 .profile-cap-head{display:grid;grid-template-columns:auto 1fr;column-gap:6px}
 .profile-cap-tools{grid-column:1/-1}
 .profile-proj-item strong{display:block;color:#bcf6ff}
@@ -288,14 +265,6 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
   .profile-cap-item{padding:9px}
   .profile-cap-desc,.profile-proj-item{line-height:1.48}
 }
-@media(max-width:540px){
-  .intro-kicker{font-size:10px;letter-spacing:.13em}
-  .intro-hero-zh,.intro-hero-zh-ghost{font-size:9vw}
-  .ribbon-cobalt{top:43%;height:15vh}
-  .ribbon-white{top:40%}
-  .ribbon-yellow{top:58%}
-}
-
 /* The real slots carry the animation so their landing positions follow the grid. */
 #view-tarot.dealing{z-index:60;transform:none;transition:none;overflow:hidden}
 .deal-sky{position:absolute;inset:0;z-index:12;background:radial-gradient(ellipse at center,#074df2,#021453 76%);display:grid;place-items:center;pointer-events:none}

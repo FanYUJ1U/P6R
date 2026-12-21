@@ -29,10 +29,10 @@
     href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@500;700;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=18" />
-  <link rel="stylesheet" href="arcana.css?v=18">
-  <link rel="stylesheet" href="dossier.css?v=18">
-<link rel="stylesheet" href="orbit.css?v=18">
+  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="arcana.css?v=19">
+  <link rel="stylesheet" href="dossier.css?v=19">
+<link rel="stylesheet" href="orbit.css?v=19">
 </head>
 <body>
   <div class="app-shell">
@@ -50,53 +50,22 @@
       </svg>
     </div>
 
-    <!-- 3-Act Kinetic Opening Sequence Curtain -->
+    <!-- Lunar opening -->
     <div id="intro-overlay" class="intro-overlay is-hidden" aria-hidden="true">
-      <div class="intro-half intro-half-top">
-        <div class="intro-top-grid"></div>
+      <div class="rise-track">
+        <svg viewBox="-160 -160 320 320" fill="none" stroke="#8af5ff" stroke-width=".65">
+          <circle r="144" stroke-width="6" stroke-dasharray="1 5.283"/>
+          <circle r="136"/><circle r="125" stroke-dasharray="2 8"/>
+          <ellipse rx="220" ry="52" transform="rotate(-22)"/>
+          <circle cx="-204" cy="82" r="4" fill="#d8ff00"/>
+          <path fill="#daff00" stroke="none" d="M203-114Q202-84 174-82Q202-80 203-50Q205-80 233-82Q205-84 203-114"/>
+        </svg>
+        <div class="rise-disc"><i></i></div>
       </div>
-      <div class="intro-half intro-half-bottom">
-        <div class="intro-bottom-stripe"></div>
-      </div>
-
-      <div class="intro-act-1">
-        <div class="intro-horizon-beam"></div>
-        <div class="intro-dial-wrap">
-          <svg class="intro-dial-svg" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="90" cy="90" r="82" stroke="#38E4FF" stroke-width="2" stroke-dasharray="10 8" />
-            <circle cx="90" cy="90" r="64" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.5" />
-            <circle cx="90" cy="90" r="34" fill="#D8FF00" />
-            <line x1="90" y1="90" x2="90" y2="20" stroke="#05080F" stroke-width="4" />
-            <circle cx="90" cy="90" r="5" fill="#05080F" />
-          </svg>
-          <div class="intro-phase-row">
-            <div class="intro-moon-dots">
-              <span class="intro-moon-dot"></span>
-              <span class="intro-moon-dot"></span>
-              <span class="intro-moon-dot"></span>
-              <span class="intro-moon-dot"></span>
-              <span class="intro-moon-dot"></span>
-            </div>
-            <span id="intro-phase-code" class="intro-phase-code">01 // NEW</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="intro-act-2">
-        <div class="intro-slash-ribbon ribbon-cobalt"></div>
-        <div class="intro-slash-ribbon ribbon-yellow"></div>
-        <div class="intro-slash-ribbon ribbon-white"></div>
-
-        <div class="intro-title-stage">
-          <div id="intro-kicker" class="intro-kicker">FANYUJIU // EDITION 2026</div>
-          <div class="intro-hero-zh-wrap">
-            <span id="intro-hero-ghost" class="intro-hero-zh-ghost" aria-hidden="true">FORM IN MOTION.</span>
-            <span id="intro-hero-main" class="intro-hero-zh">FORM IN MOTION.</span>
-          </div>
-        </div>
-      </div>
-
-      <div id="intro-skip-tip" class="intro-skip-tip">点击或按 ESC 跳过</div>
+      <div class="rise-type"><svg viewBox="0 0 1080 210"><text id="intro-hero-main" textLength="1000" lengthAdjust="spacingAndGlyphs" x="40" y="171"></text></svg></div>
+      <div class="rise-type rise-negative"><svg viewBox="0 0 1080 210"><text id="intro-hero-ghost" textLength="1000" lengthAdjust="spacingAndGlyphs" x="40" y="171"></text></svg></div>
+      <div id="intro-kicker"></div>
+      <div id="intro-skip-tip" class="intro-skip-tip"></div>
     </div>
 
     <!-- Immersive Luminous P3R Azure-Prism View Transition -->
@@ -490,13 +459,13 @@
     <div id="toast-bar" class="toast-bar"></div>
   </div>
 
-  <script src="site-config.js?v=18"></script>
-  <script src="canvas-fx.js?v=18"></script>
-  <script src="audio-md.js?v=18"></script>
-  <script src="intro.js?v=18"></script>
-  <script src="arcana.js?v=18"></script>
-  <script src="orbit.js?v=18"></script>
-  <script src="app.js?v=18"></script>
-  <script src="p6r.js?v=18"></script>
+  <script src="site-config.js?v=19"></script>
+  <script src="canvas-fx.js?v=19"></script>
+  <script src="audio-md.js?v=19"></script>
+  <script src="intro.js?v=19"></script>
+  <script src="arcana.js?v=19"></script>
+  <script src="orbit.js?v=19"></script>
+  <script src="app.js?v=19"></script>
+  <script src="p6r.js?v=19"></script>
 </body>
 </html>
