@@ -117,3 +117,24 @@
  #view-profile .miniature{width:min(96%,14vh)}
  html:lang(en) #view-profile .profile-proj-item{font-size:.94em}
 }
+
+/* Profile entrance: live ID panel and temporary registration marks. */
+#view-profile.active .pfloat-card{animation:none}
+#view-profile.scanning{z-index:60;transition:none;transform:none;overflow:hidden}
+.scanning .pfloat-a{z-index:6}
+.id-field{position:absolute;inset:0;z-index:10;overflow:hidden;pointer-events:none;
+ background:linear-gradient(#58deff22 1px,transparent 1px),linear-gradient(90deg,#58deff22 1px,transparent 1px),linear-gradient(110deg,#051443 15%,#0048ec 65%,#0033b3);
+ background-size:5vh 5vh,5vh 5vh,cover}
+.id-field::before{content:"";position:absolute;inset:0;background:#07144166;clip-path:polygon(0 0,42% 0,21% 100%,0 100%)}
+.id-field b{position:absolute;top:50%;left:50%;translate:-50% -50%;transform:skew(-11deg,-6deg);font:italic 900 min(28vw,52vh)/1 var(--font-display);letter-spacing:-.045em;color:#41deff1a;-webkit-text-stroke:1.5px #7aeaff80}
+.id-field i{position:absolute;inset:6%;border:1px solid #8bf5ff55}
+.id-field i::before,.id-field i::after{content:"";position:absolute;width:100%;height:1px;top:50%;background:#6afaff54}
+.id-field i::after{width:1px;height:100%;top:0;left:50%}
+.id-frame{position:absolute;inset:-13px;pointer-events:none;--tick:linear-gradient(#d8ff00 0 0);
+ background:var(--tick) left top,var(--tick) right top,var(--tick) left bottom,var(--tick) right bottom,var(--tick) left top,var(--tick) right top,var(--tick) left bottom,var(--tick) right bottom;
+ background-size:21px 3px,21px 3px,21px 3px,21px 3px,3px 21px,3px 21px,3px 21px,3px 21px;background-repeat:no-repeat}
+.id-frame span,.id-frame b{position:absolute;color:#d8ff00;font:800 clamp(11px,1vw,19px)/1.3 var(--font-mono);letter-spacing:.09em}
+.id-frame span{bottom:calc(100% + 9px);left:0}
+.id-frame b{top:calc(100% + 12px);right:0;color:white;padding-right:78px}
+.id-frame b::after{content:"";position:absolute;right:0;top:0;width:67px;height:100%;background:repeating-linear-gradient(90deg,white 0 2px,transparent 2px 5px,white 5px 6px,transparent 6px 8px,white 8px 12px,transparent 12px 15px)}
+.id-beam{position:absolute;inset:0;pointer-events:none;background:linear-gradient(102deg,transparent 24%,#005cff38 45%,#00bfff99 49.6%,#eaff00 49.8% 50.25%,transparent 50.5%);background-size:300% 100%}

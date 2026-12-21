@@ -532,6 +532,62 @@
     }
   }
 
+  async function revealProfile(current,next) {
+    const field=document.createElement('div');
+    field.className='id-field';
+    field.setAttribute('aria-hidden','true');
+    field.innerHTML='<b>PROFILE</b><i></i>';
+    const frame=document.createElement('div');
+    frame.className='id-frame';
+    frame.setAttribute('aria-hidden','true');
+    frame.innerHTML='<span>03 / PROFILE &nbsp; + &nbsp; FANYUJIU</span><b>OPERATOR ID</b>';
+    const beam=document.createElement('div');
+    beam.className='id-beam';
+    const [id,...panels]=next.querySelectorAll('.pfloat-card');
+    const motions=[];
+    function play(el,frames,duration,delay=0,easing='cubic-bezier(.22,.78,.18,1)'){
+      motions.push(el.animate(frames,{duration,delay,easing,fill:'both'}));
+    }
+    current.inert=next.inert=true;
+    next.prepend(field);
+    id.append(frame,beam);
+    next.classList.add('scanning','active');
+    next.scrollTop=0;
+    try {
+      const rect=id.getBoundingClientRect();
+      const dx=(next.clientWidth-rect.width)/2-rect.left;
+      const dy=(next.clientHeight-rect.height)/2-rect.top;
+      const scale=Math.min(1.09,next.clientWidth*.83/rect.width,next.clientHeight*.69/rect.height);
+      const center={translate:dx+'px '+dy+'px',scale:String(scale)};
+      play(next,[{opacity:0},{opacity:1}],350,0,'ease-in-out');
+      play(field,[{opacity:1},{opacity:0}],630,910,'ease-in-out');
+      play(field.firstChild,[{translate:'-64% -50%'},{translate:'-42% -50%'}],1540,0,'linear');
+      play(id,[
+        {...center,opacity:0,scale:String(scale*.79),offset:0},
+        {...center,opacity:1,offset:.29},
+        {...center,opacity:1,offset:.6,easing:'cubic-bezier(.62,0,.16,1)'},
+        {translate:'0px 0px',scale:'1',opacity:1}
+      ],1440,60,'linear');
+      play(frame,[{opacity:0,scale:'1.14'},{opacity:1,scale:'1',offset:.28},{opacity:1,offset:.75},{opacity:0,scale:'1'}],870,135,'linear');
+      play(beam,[{backgroundPosition:'100% 0'},{backgroundPosition:'0% 0'}],720,218,'ease-in-out');
+      play(id.querySelector('.file-moon'),[{opacity:0,transform:'rotate(-100deg) scale(.42)'},{opacity:1,transform:'rotate(0deg) scale(1)'}],640,380);
+      panels.forEach((panel,i)=>{
+        const x=i===1?'-12%':'12%';
+        play(panel,[{opacity:0,translate:x+' 40px',scale:'.94'},{opacity:1,translate:'0 0',scale:'1'}],610,1070+i*112);
+      });
+      play(next.querySelector('.subpage-nav-bar'),[{opacity:0,translate:'0 -28px'},{opacity:1,translate:'0 0'}],440,1360);
+      await Promise.all(motions.map(m=>m.finished));
+    } finally {
+      current.classList.remove('active');
+      motions.forEach(m=>m.cancel());
+      field.remove();frame.remove();beam.remove();
+      next.classList.remove('scanning');
+      next.inert=false;
+      stageFX.setCausticsVisible(false);
+      transitioning=false;
+    }
+  }
+
   async function switchView(targetId) {
     if (transitioning) return;
     const current = document.querySelector('.view.active');
@@ -539,6 +595,9 @@
     if (!next || current === next) return;
 
     transitioning = true;
+    if(targetId==='view-profile' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      return revealProfile(current,next);
+    }
     if(targetId==='view-tarot' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
       return dealTarot(current,next);
     }
