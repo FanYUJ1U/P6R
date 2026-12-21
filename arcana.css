@@ -300,9 +300,9 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
 #view-tarot.dealing{z-index:60;transform:none;transition:none;overflow:hidden}
 .deal-sky{position:absolute;inset:0;z-index:12;background:radial-gradient(ellipse at center,#074df2,#021453 76%);display:grid;place-items:center;pointer-events:none}
 .deal-sky svg{width:min(94vw,88vh);overflow:visible}
-.dealing .card-face-back{background:repeating-conic-gradient(from 10deg,#092061 0deg 3deg,#0b276c 3deg 6deg);border:3px solid #050c22;box-shadow:4px 6px 0 #050c22}
-.dealing .card-face-back>*{visibility:hidden}
-.dealing .card-face-back::before,.dealing .card-face-back::after{position:absolute;display:grid;place-items:center;content:"";inset:4%;border:1px solid #ffe288;opacity:1;background:none;transform:none}
-.dealing .card-face-back::after{content:"✦";inset:19% 9%;border-radius:50%;font:clamp(46px,8vh,104px)/1 serif;color:#fff29a;box-shadow:0 0 0 5px #092061,0 0 0 6px #63faff}
+.dealing .card-face-back{background:#061642 url("assets/arcana-back.svg") center/100% 100% no-repeat;border:2px solid #030b24;box-shadow:2px 3px #ae8543,4px 6px #020924,0 10px 23px #01062070}
+.dealing .card-face-back>*,.dealing .card-face-back::before{visibility:hidden}
+.dealing .card-face-back::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,#fff8c43b 49%,transparent 60%) center/300% 100%;animation:foilPass 1.1s .2s both;pointer-events:none}
+@keyframes foilPass{from{background-position:100% 0;opacity:0}40%{opacity:1}to{background-position:0 0;opacity:0}}
 .dealing .tarot-card-slot{transition:none}
 #view-tarot.active{transform:none}
