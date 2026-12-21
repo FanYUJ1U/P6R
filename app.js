@@ -669,12 +669,15 @@
     if(targetId==='view-tarot' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
       return dealTarot(current,next);
     }
-    if (targetId === 'view-depth' && current.id === 'view-home') {
-      current.inert = true;
-      next.inert = false;
-      await orbit.enter(current, moonAperture);
-      stageFX.setCausticsVisible(false);
-      transitioning = false;
+    if (targetId === 'view-depth') {
+      current.inert = next.inert = true;
+      try {
+        await orbit.enter(current, current.id === 'view-home' ? moonAperture : null);
+      } finally {
+        stageFX.setCausticsVisible(false);
+        next.inert = false;
+        transitioning = false;
+      }
       return;
     }
     const hudMeta = VIEW_HUD_TITLES[targetId] || { en: 'PHASE // NEXT', zh: '切换视图' };

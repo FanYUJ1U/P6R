@@ -112,17 +112,29 @@ const orbit = (() => {
       select(index-Math.sign(dx));
     }
   };
-  async function enter(home,moon){
-    const a=moon.getBoundingClientRect();
+  async function enter(previous,moon){
+    const origin=moon?.getBoundingClientRect();
+    reset();
+    view.scrollTop=0;
     view.classList.add('active');
-    const luna=find('.luna'), b=luna.getBoundingClientRect();
-    home.classList.remove('active');
+    previous.classList.remove('active');
     if(reduced.matches)return;
+    const luna=find('.luna'), b=luna.getBoundingClientRect();
+    // Only HOME has a live moon. Other views unfold from the gallery axis.
+    const x=origin ? origin.left+origin.width/2-b.left-b.width/2 : 0;
+    const y=origin ? origin.top+origin.height/2-b.top-b.height/2 : 0;
+    const scale=origin?.width ? origin.width/b.width : .38;
     const opts={duration:1450,easing:'cubic-bezier(.35,.05,.15,1)'};
-    const x=a.left+a.width/2-b.left-b.width/2,y=a.top+a.height/2-b.top-b.height/2;
-    luna.animate([{transform:'translate('+x+'px,'+y+'px) scale('+a.width/b.width+')'},{transform:'none'}],opts);
-    luna.firstElementChild.animate([{transform:'translate(110%,-50%)'},{transform:'none'}],opts);
-    await rail.animate([{opacity:0,transform:'translateY(22%) scale(.55)'},{opacity:1,transform:'none'}],opts).finished;
+    view.style.zIndex='60';
+    try {
+      previous.animate([{visibility:'visible',opacity:1},{visibility:'visible',opacity:0}],
+        {duration:450,easing:'ease-in'});
+      luna.animate([{transform:'translate('+x+'px,'+y+'px) scale('+scale+')'},{transform:'none'}],opts);
+      luna.firstElementChild.animate([{transform:'translate(110%,-50%)'},{transform:'none'}],opts);
+      await rail.animate([{opacity:0,transform:'translateY(22%) scale(.55)'},{opacity:1,transform:'none'}],opts).finished;
+    } finally {
+      view.style.removeProperty('z-index');
+    }
   }
   return {enter,render};
 })();
