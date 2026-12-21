@@ -46,7 +46,7 @@ window.SITE_CONFIG = {
       moonPhases: ["满月 · 100%", "亏凸月 · 78%", "弦月 · 50%", "蛾眉月 · 24%", "月食环 · 08%"],
       nav: {
         worksWord: "WORKS",
-        worksSub: "01 / 作品 · 正在搭建中",
+        worksSub: "01 / 作品 · 失重展厅",
         capWord: "SKILLS",
         capSub: "02 / 核心能力矩阵",
         aboutWord: "PROFILE",
@@ -58,7 +58,7 @@ window.SITE_CONFIG = {
       fortuneZh: "能力矩阵！",
       subpage: {
         back: "← BACK / 返回主界面",
-        toWorks: "WORKS (WIP) / 作品展架 →",
+        toWorks: "WORKS / 作品展架 →",
         toCap: "SKILLS / 能力矩阵 →",
         toProfile: "PROFILE / 个人档案 →",
         capTitle: "CORE<br />SKILLS",
@@ -92,7 +92,7 @@ window.SITE_CONFIG = {
         copyEmailBtn: "复制邮箱 lifanyujiu@gmail.com",
         copyPhoneBtn: "复制电话 +86 15512265970",
         xNote: "X (Twitter)：追踪海外 AI 视觉前沿 · 直连海外设计团队",
-        wipLinkBtn: "查看商业项目展架（正在搭建中）→"
+        wipLinkBtn: "进入失重展厅→"
       },
       tarotCards: [
         {
@@ -209,7 +209,7 @@ window.SITE_CONFIG = {
       moonPhases: ["FULL MOON · 100%", "GIBBOUS · 78%", "HALF MOON · 50%", "CRESCENT · 24%", "ECLIPSE · 08%"],
       nav: {
         worksWord: "WORKS",
-        worksSub: "01 / UNDER CONSTRUCTION",
+        worksSub: "01 / ZERO GRAVITY",
         capWord: "SKILLS",
         capSub: "02 / CAPABILITY MATRIX",
         aboutWord: "PROFILE",
@@ -221,7 +221,7 @@ window.SITE_CONFIG = {
       fortuneZh: "CAPABILITIES!",
       subpage: {
         back: "← BACK / HOME",
-        toWorks: "WORKS (WIP) / UNDER CONSTRUCTION →",
+        toWorks: "WORKS / GALLERY →",
         toCap: "SKILLS / CAPABILITIES →",
         toProfile: "PROFILE / DOSSIER →",
         capTitle: "CORE<br />SKILLS",
@@ -255,7 +255,7 @@ window.SITE_CONFIG = {
         copyEmailBtn: "Copy Email: lifanyujiu@gmail.com",
         copyPhoneBtn: "Copy Phone: +86 15512265970",
         xNote: "X (Twitter): Tracking global AI visual frontiers & connecting with overseas design teams",
-        wipLinkBtn: "Open Commercial Works (Under Construction) →"
+        wipLinkBtn: "Explore Works →"
       },
       tarotCards: [
         {

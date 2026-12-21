@@ -28,9 +28,10 @@
     href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@500;700;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=12" />
-  <link rel="stylesheet" href="arcana.css?v=12">
-  <link rel="stylesheet" href="dossier.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="arcana.css?v=13">
+  <link rel="stylesheet" href="dossier.css?v=13">
+<link rel="stylesheet" href="orbit.css?v=13">
 </head>
 <body>
   <div class="app-shell">
@@ -235,7 +236,7 @@
               <span class="hnav-idx">01</span>
               <span id="nav-works-en" class="hnav-word">WORKS</span>
             </span>
-            <span id="nav-works-zh" class="hnav-sub">01 / 作品 · 正在搭建中</span>
+            <span id="nav-works-zh" class="hnav-sub">01 / 失重展厅</span>
           </button>
 
           <button class="hnav-item" type="button" data-goto="view-tarot">
@@ -317,7 +318,7 @@
             <span id="tarot-profile-btn">PROFILE / 个人档案 →</span>
           </button>
           <button class="subpage-btn" type="button" data-goto="view-depth">
-            <span id="tarot-next-btn">WORKS (WIP) / 作品展架 →</span>
+            <span id="tarot-next-btn">WORKS / 作品展架 →</span>
           </button>
         </div>
       </div>
@@ -334,11 +335,9 @@
     </section>
 
     <!-- ============================================================
-         VIEW 3: WORKS SHOWCASE (UNDER CONSTRUCTION / 正在搭建中)
+         VIEW 3: ZERO GRAVITY GALLERY
     ============================================================ -->
     <section id="view-depth" class="view">
-      <div class="depth-wall-type">UNDER CONSTRUCTION</div>
-      <div id="depth-numeral-bg" class="depth-numeral-bg">I</div>
 
       <div class="subpage-nav-bar">
         <div class="subpage-left-actions">
@@ -363,52 +362,20 @@
         </div>
       </div>
 
-      <div class="wip-banner-strip">
-        <span class="wip-hazard-tag">WIP</span>
-        <span id="wip-banner-text" class="wip-banner-text">正在搭建中 // UNDER CONSTRUCTION</span>
-      </div>
-
-      <div class="depth-layout">
-        <div class="depth-hero-col">
-          <div id="depth-hero-card-wrap" class="depth-hero-card-wrap">
-            <div class="depth-hero-flipper">
-              <div class="depth-hero-face depth-hero-front">
-                <div>
-                  <div class="wip-card-head">
-                    <span id="hero-roman" class="hero-roman">I</span>
-                    <span id="hero-wip-pill" class="wip-card-pill">正在搭建中 · UNDER CONSTRUCTION</span>
-                  </div>
-                  <h2 id="hero-proj-title" class="hero-proj-title">UNDER CONSTRUCTION</h2>
-                  <div id="hero-proj-sub" class="hero-proj-sub"></div>
-                </div>
-                <p id="hero-proj-desc" class="hero-proj-desc"></p>
-              </div>
-              <div class="depth-hero-face depth-hero-back">
-                <div>
-                  <span id="hero-specs-label" style="font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--p3-cobalt);">PROJECT ARCHIVE // WIP</span>
-                  <h3 id="hero-back-title" style="font-family: var(--font-display); font-size: 36px; margin-top: 8px; line-height: 1;"></h3>
-                  <p id="hero-back-stack" style="font-family: var(--font-mono); font-size: 12.5px; margin-top: 12px; color: #203A6B;"></p>
-                </div>
-                <p id="hero-back-detail" style="font-size: 14.5px; line-height: 1.7;"></p>
-                <div id="hero-status-value" style="font-family: var(--font-mono); font-size: 12px; font-weight: 700; border-top: 2px solid var(--ink-black); padding-top: 10px;">
-                  正在搭建中 / UNDER CONSTRUCTION
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <button id="hero-flip-btn" class="hero-flip-btn" type="button">
-            <span id="hero-flip-label">↻ 3D 翻转查看项目概览</span>
-          </button>
-        </div>
-
-        <div class="depth-info-col">
-          <h2 id="depth-info-title" class="depth-info-title"></h2>
-          <div id="depth-info-pill" class="depth-info-pill"></div>
-          <p id="depth-info-hint" class="depth-info-hint"></p>
-        </div>
-
-        <div id="depth-queue-stage" class="depth-queue-stage"></div>
+      <div class="luna"><div></div></div>
+      <div class="rings" aria-hidden="true"><i></i><i></i><b>✦</b></div>
+      <h1 class="orbit-title" aria-label="WORKS">
+        <svg viewBox="0 0 296 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+          <path d="M0 2H18L22 66 29 2H45L51 66 56 2H73L62 98H42L37 48 31 98H11Z"/>
+          <path d="M76 21Q76 0 100 0T124 21V79Q124 100 100 100T76 79ZM95 22V78Q95 84 100 84T105 78V22Q105 16 100 16T95 22Z"/>
+          <path d="M130 2H156Q178 2 178 23V36Q178 48 169 52L181 98H161L152 58H149V98H130ZM149 18V42H153Q159 42 159 35V25Q159 18 153 18Z"/>
+          <path d="M185 2H204V39L216 2H236L219 46 237 98H216L206 63 204 68V98H185Z"/>
+          <path d="M289 32H270V22Q270 16 265 16T260 23Q260 30 268 36L280 46Q291 55 291 72V78Q291 100 265 100T240 78V66H259V77Q259 84 265 84T271 76Q271 67 264 61L251 50Q240 41 240 25Q240 0 265 0T289 23Z"/>
+        </svg>
+      </h1>
+      <div class="rail"></div>
+      <div class="orbit-controls"><output aria-live="polite"></output>
+        <button class="previous">←</button><strong></strong><button class="next">→</button><button class="inspect"></button>
       </div>
     </section>
 
@@ -437,7 +404,7 @@
             <span id="profile-skills-btn">SKILLS / 能力矩阵 →</span>
           </button>
           <button class="subpage-btn" type="button" data-goto="view-depth">
-            <span id="profile-works-btn">WORKS (WIP) / 作品展架 →</span>
+            <span id="profile-works-btn">WORKS / 作品展架 →</span>
           </button>
         </div>
       </div>
@@ -511,7 +478,7 @@
         <article class="pfloat-card pfloat-d">
           <div class="pfloat-card-bar">
             <span id="about-proj-title" class="pfloat-sec-head white" style="margin:0;">代表性商业项目经历</span>
-            <span class="wip-hazard-tag">WIP</span>
+            <span class="wip-hazard-tag">04</span>
           </div>
           <div id="about-proj-list" class="pfloat-proj-list"></div>
           <button id="profile-goto-works" class="pfloat-wip-cta" type="button" data-goto="view-depth"></button>
@@ -522,12 +489,13 @@
     <div id="toast-bar" class="toast-bar"></div>
   </div>
 
-  <script src="site-config.js?v=12"></script>
-  <script src="canvas-fx.js?v=12"></script>
-  <script src="audio-md.js?v=12"></script>
-  <script src="intro.js?v=12"></script>
-  <script src="arcana.js?v=12"></script>
-  <script src="app.js?v=12"></script>
-  <script src="p6r.js?v=12"></script>
+  <script src="site-config.js?v=13"></script>
+  <script src="canvas-fx.js?v=13"></script>
+  <script src="audio-md.js?v=13"></script>
+  <script src="intro.js?v=13"></script>
+  <script src="arcana.js?v=13"></script>
+  <script src="orbit.js?v=13"></script>
+  <script src="app.js?v=13"></script>
+  <script src="p6r.js?v=13"></script>
 </body>
 </html>

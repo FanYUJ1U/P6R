@@ -8,9 +8,7 @@
   const cfg = window.SITE_CONFIG;
   const root = document.documentElement;
   let currentLang = localStorage.getItem('site_lang') === 'en' ? 'en' : 'zh';
-  let activeDepthIdx = 0;
   let moonPhase = 0;
-  let zCardEls = [];
 
   function t() {
     return cfg.i18n[currentLang];
@@ -126,65 +124,6 @@
         }
       });
       menuContainer.appendChild(mItem);
-    });
-  }
-
-  function renderDepthQueue(dict) {
-    const queueStage = document.getElementById('depth-queue-stage');
-    queueStage.innerHTML = '';
-    zCardEls = dict.projects.map((proj, idx) => {
-      const el = document.createElement('div');
-      el.className = 'z-card';
-      el.innerHTML = `
-        <div class="z-card-label">${proj.zhTitle}</div>
-        <div class="z-card-num">${proj.roman}</div>
-        <div>
-          <div class="z-card-cat">${proj.cat}</div>
-          <div class="z-card-name">${proj.title}</div>
-        </div>
-        <div style="font-size:12px; color:rgba(255,255,255,0.84);">${proj.sub}</div>
-      `;
-      el.addEventListener('click', () => selectProject(idx));
-      queueStage.appendChild(el);
-      return el;
-    });
-    selectProject(activeDepthIdx);
-  }
-
-  function selectProject(idx) {
-    const dict = t();
-    const projects = dict.projects;
-    activeDepthIdx = (idx + projects.length) % projects.length;
-    const p = projects[activeDepthIdx];
-
-    document.getElementById('depth-numeral-bg').textContent = p.roman;
-    document.getElementById('hero-roman').textContent = p.roman;
-    document.getElementById('hero-wip-pill').textContent = dict.subpage.wipCardBadge;
-    document.getElementById('hero-proj-title').textContent = p.title;
-    document.getElementById('hero-proj-sub').textContent = p.sub;
-    document.getElementById('hero-proj-desc').textContent = p.desc;
-    document.getElementById('hero-specs-label').textContent = dict.subpage.specsLabel;
-    document.getElementById('hero-back-title').textContent = p.sub;
-    document.getElementById('hero-back-stack').textContent = p.stack;
-    document.getElementById('hero-back-detail').textContent = p.detail;
-    document.getElementById('hero-status-value').textContent = dict.subpage.statusValue;
-    document.getElementById('depth-info-title').textContent = p.zhTitle;
-    document.getElementById('depth-info-pill').textContent = p.cat;
-    document.getElementById('depth-hero-card-wrap').classList.remove('flipped');
-
-    const isMobile = window.innerWidth <= 900;
-    zCardEls.forEach((el, i) => {
-      const offset = (i - activeDepthIdx + projects.length) % projects.length;
-      const tx = isMobile ? offset * 24 : 65 - offset * 78;
-      const ty = isMobile ? offset * 14 : 22 - offset * 34;
-      const tz = -offset * 150;
-      const scale = 1 - offset * 0.14;
-      const blur = offset * 1.1;
-      el.style.zIndex = String(projects.length - offset);
-      el.style.opacity = offset === 0 ? '1' : String(Math.max(0.42, 0.92 - offset * 0.16));
-      el.style.filter = blur > 0 ? `blur(${blur}px)` : 'none';
-      el.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(-8deg) scale(${scale})`;
-      el.style.borderColor = offset === 0 ? '#D8FF00' : '#38E4FF';
     });
   }
 
@@ -315,16 +254,13 @@
     document.getElementById('depth-back-btn').textContent = dict.subpage.back;
     document.getElementById('depth-profile-btn').textContent = dict.subpage.toProfile;
     document.getElementById('depth-next-btn').textContent = dict.subpage.toCap;
-    document.getElementById('wip-banner-text').textContent = dict.subpage.wipBanner;
-    document.getElementById('hero-flip-label').textContent = dict.subpage.flipBtn;
-    document.getElementById('depth-info-hint').textContent = dict.subpage.wipSubNote;
 
     document.getElementById('profile-back-btn').textContent = dict.subpage.back;
     document.getElementById('profile-skills-btn').textContent = dict.subpage.toCap;
     document.getElementById('profile-works-btn').textContent = dict.subpage.toWorks;
 
     renderTarotSection(dict);
-    renderDepthQueue(dict);
+    orbit.render(dict.projects,currentLang);
     renderProfileView(dict);
   }
 
@@ -538,7 +474,7 @@
   const VIEW_HUD_TITLES = {
     'view-home': { en: 'HOME // STAGE', zh: '主页舞台' },
     'view-tarot': { en: 'SKILLS // MATRIX', zh: '核心能力矩阵' },
-    'view-depth': { en: 'WORKS // ARCHIVE', zh: '商业作品展架 · 正在搭建中' },
+    'view-depth': { en: 'WORKS // ARCHIVE', zh: '失重展厅' },
     'view-profile': { en: 'PROFILE // DOSSIER', zh: '个人档案与履历' }
   };
   let transitioning = false;
@@ -550,6 +486,14 @@
     if (!next || current === next) return;
 
     transitioning = true;
+    if (targetId === 'view-depth' && current.id === 'view-home') {
+      current.inert = true;
+      next.inert = false;
+      await orbit.enter(current, moonAperture);
+      stageFX.setCausticsVisible(false);
+      transitioning = false;
+      return;
+    }
     const hudMeta = VIEW_HUD_TITLES[targetId] || { en: 'PHASE // NEXT', zh: '切换视图' };
     if (wipeHudLabel) wipeHudLabel.textContent = hudMeta.en;
     if (wipeHudSub) wipeHudSub.textContent = hudMeta.zh;
@@ -588,38 +532,6 @@
 
   document.querySelectorAll('[data-goto]').forEach((btn) => {
     btn.addEventListener('click', () => switchView(btn.dataset.goto));
-  });
-
-  // 8. Z-Axis Depth Works Controls
-  const heroWrap = document.getElementById('depth-hero-card-wrap');
-  document.getElementById('hero-flip-btn').addEventListener('click', () => {
-    heroWrap.classList.toggle('flipped');
-  });
-
-  const viewDepth = document.getElementById('view-depth');
-  viewDepth.addEventListener('wheel', (e) => {
-    if (!viewDepth.classList.contains('active')) return;
-    if (Math.abs(e.deltaY) > 15) {
-      selectProject(activeDepthIdx + (e.deltaY > 0 ? 1 : -1));
-    }
-  }, { passive: true });
-
-  window.addEventListener('keydown', (e) => {
-    if (!viewDepth.classList.contains('active')) return;
-    if (e.key === 'ArrowRight') selectProject(activeDepthIdx + 1);
-    if (e.key === 'ArrowLeft') selectProject(activeDepthIdx - 1);
-  });
-
-  let touchStartX = 0;
-  viewDepth.addEventListener('touchstart', (e) => {
-    touchStartX = e.touches[0].clientX;
-  }, { passive: true });
-  viewDepth.addEventListener('touchend', (e) => {
-    if (!viewDepth.classList.contains('active')) return;
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(dx) > 36) {
-      selectProject(activeDepthIdx + (dx < 0 ? 1 : -1));
-    }
   });
 
   // 9. Copy Contact Toast
