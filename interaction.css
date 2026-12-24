@@ -5,13 +5,9 @@
 #cursor-core[data-kind=hit] .brackets,#cursor-core[data-kind=drag] .arrows,#cursor-core[data-kind=inspect] .reticle{opacity:1;transform:scale(1)}
 #cursor-core .spark{transition:transform .2s}
 #cursor-core:not([data-kind=idle]) .spark{transform:scale(.64)}
-.ink-lens,.star-flash{position:fixed;pointer-events:none;z-index:1190;border-radius:50%}
-.ink-lens{display:none;left:0;top:0;width:1px;height:1px;mix-blend-mode:difference;transition:transform .11s ease-out}
-.ink-lens::before{content:"";position:absolute;width:clamp(56px,6.6vw,128px);aspect-ratio:1;border-radius:50%;background:white;translate:-50% -50%;scale:0;transition:scale .24s cubic-bezier(.2,.8,.2,1)}
-.ink-lens.on::before{scale:1}
+.star-flash{position:fixed;pointer-events:none;z-index:1190;border-radius:50%}
 .star-flash{width:64px;height:64px;translate:-50% -50%;background:repeating-conic-gradient(#38e4ff 0 4deg,transparent 4deg 45deg,#daff00 45deg 49deg,transparent 49deg 90deg);mask:radial-gradient(transparent 31%,black 32% 66%,transparent 67%)}
 @media(hover:hover) and (pointer:fine){
-  .ink-lens{display:block}
   body:has(#arcana[open]) #arcana #cursor-core{visibility:visible}
   body dialog[open],body dialog[open] *{cursor:none!important}
   body.intro-active #intro-overlay{cursor:pointer!important}
@@ -46,4 +42,18 @@
   .eclipse #view-home .layer-back-lune{animation:nightfall .82s cubic-bezier(.32,.06,.22,1)}
   @keyframes corona-spin{to{transform:rotate(1turn)}}
   @keyframes nightfall{from{opacity:.15}to{opacity:1}}
+}
+
+/* Light lettering only in the intersection of the lunar shadow and the disc. */
+#view-home:not(.lune-mode) .disc-ink::after{
+  content:attr(data-ink);position:absolute;inset:0;pointer-events:none;
+  -webkit-text-fill-color:currentColor;
+  clip-path:ellipse(var(--moon-geometry));
+  mask-image:radial-gradient(ellipse var(--shadow-geometry),#000 99.6%,transparent 100%);
+  text-shadow:0 1px 2px #041337;
+}
+#view-home:not(.lune-mode) .disc-ink{
+  background-image:
+    radial-gradient(ellipse var(--moon-geometry),#05080f 99.7%,transparent 100%),
+    radial-gradient(ellipse var(--disc-geometry),currentColor 99.7%,#05080f 100%);
 }

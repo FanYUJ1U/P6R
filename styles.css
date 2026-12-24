@@ -2555,7 +2555,6 @@ html[lang="en"] .persp-front-main {
 
 /* P6R: preserve the three original Z planes, change ink at the disc edge. */
 #view-home:not(.lune-mode) .disc-ink {
-  background-image: radial-gradient(ellipse var(--disc-geometry),currentColor 99.7%,#05080f 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
