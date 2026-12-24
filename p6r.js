@@ -1,4 +1,5 @@
 (() => {
+  const lab=document.getElementById("lab");
   const home = document.querySelector('#view-home');
   const disc = home.querySelector('.right-blue-disc');
   const moon=home.querySelector('#moon-aperture');
@@ -51,7 +52,7 @@
   }
   function paint(now){
     frame=null;
-    if(!home.matches('.active:not(.lune-mode)'))return;
+    if(!home.matches('.active'))return;
     const targets=[moon,shadow,...lines];
     targets.forEach(prepare);
     const [surface,shade,...planes]=targets.map(plane);
@@ -73,7 +74,8 @@
     if(now<until)frame=requestAnimationFrame(paint);
   }
   function refresh() {
-    until = performance.now() + 1500;
+    if(!home.classList.contains('active')||lab.open)return;
+    until=performance.now()+(reduced.matches?0:1500);
     if (!frame) frame = requestAnimationFrame(paint);
   }
   new MutationObserver(refresh).observe(home,{attributes:true,attributeFilter:['class']});
@@ -83,7 +85,11 @@
   window.addEventListener('resize',refresh);
   const sizes = new ResizeObserver(refresh);
   [disc,moon,...lines].forEach(el=>sizes.observe(el));
-  if (!reduced.matches) window.addEventListener('pointermove',refresh,{passive:true});
+  reduced.addEventListener('change',refresh);
+  window.addEventListener('pointermove',e=>{
+    if(!reduced.matches&&e.pointerType==='mouse'&&!home.inert)refresh();
+  },{passive:true});
+  document.addEventListener('close',refresh,true);
   refresh();
 
   items.forEach((item,i) => {

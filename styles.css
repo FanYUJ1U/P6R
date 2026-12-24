@@ -1,3 +1,23 @@
+@font-face{
+  font-family:'Barlow Condensed';font-weight:800;font-style:italic;font-display:swap;
+  src:url('assets/fonts/barlow-condensed-latin-800-italic.woff2') format('woff2');
+}
+@font-face{
+  font-family:'Barlow Condensed';font-weight:800;font-style:normal;font-display:swap;
+  src:url('assets/fonts/barlow-condensed-latin-800-normal.woff2') format('woff2');
+}
+@font-face{
+  font-family:'JetBrains Mono';font-weight:700;font-style:normal;font-display:swap;
+  src:url('assets/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2');
+}
+@font-face{
+  font-family:'Noto Sans SC';font-weight:700;font-style:normal;font-display:swap;
+  src:url('assets/fonts/noto-sans-sc-latin-700-normal.woff2') format('woff2');
+}
+@font-face{
+  font-family:'Noto Sans SC';font-weight:900;font-style:normal;font-display:swap;
+  src:url('assets/fonts/noto-sans-sc-latin-900-normal.woff2') format('woff2');
+}
 :root {
   --ink-black: #05080F;
   --stark-white: #FFFFFF;
@@ -8,8 +28,8 @@
   --crimson-pop: #E61E32;
   --cyan-ice: #38E4FF;
 
-  --font-display: 'Barlow Condensed', 'Bahnschrift', 'Impact', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
-  --font-sans: 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --font-display: 'Barlow Condensed', 'Bahnschrift', 'Impact', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --font-mono: 'JetBrains Mono', 'Consolas', monospace;
 
   --rx: 0deg;
@@ -195,120 +215,6 @@ html, body {
   #intro-overlay{--diameter:72vw}
   .rise-type svg{width:99vw;transform:rotate(-9deg) skew(-10deg) scaleY(1.55)}
 }
-/* ============================================================
-   IMMERSIVE LUMINOUS AZURE-PRISM VIEW TRANSITION
-============================================================ */
-.wipe-curtain {
-  position: fixed;
-  top: 0;
-  left: -40vw;
-  width: 185vw;
-  height: 100vh;
-  z-index: 999;
-  pointer-events: none;
-  overflow: hidden;
-  transform: translateX(-115%) skewX(-14deg);
-  transition: transform 0.4s cubic-bezier(0.76, 0, 0.24, 1);
-}
-.wipe-curtain.active {
-  transform: translateX(0%) skewX(-14deg);
-}
-.wipe-curtain.exit {
-  transform: translateX(115%) skewX(-14deg);
-  transition: transform 0.46s cubic-bezier(0.76, 0, 0.24, 1);
-}
-
-.wipe-base-wave {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(106deg, #0035B8 0%, #0066FF 34%, #1AA2FF 66%, #38E4FF 88%, #D8F7FF 100%);
-}
-.wipe-base-wave::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 64px),
-    radial-gradient(ellipse at 52% 45%, rgba(255, 255, 255, 0.28) 0%, transparent 62%);
-}
-
-.wipe-beam {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-}
-.wipe-beam-1 {
-  left: 16%;
-  width: 22%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
-}
-.wipe-beam-2 {
-  left: 54%;
-  width: 18%;
-  background: linear-gradient(90deg, transparent, rgba(56, 228, 255, 0.42), rgba(255, 255, 255, 0.22), transparent);
-}
-.wipe-beam-accent {
-  left: 43%;
-  width: 5px;
-  background: var(--acid-yellow);
-  box-shadow: 0 0 22px rgba(216, 255, 0, 0.85);
-}
-
-.wipe-hud {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  opacity: 0;
-  transform: scale(0.94);
-  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.wipe-hud.active {
-  opacity: 1;
-  transform: scale(1);
-}
-.wipe-hud-kicker {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.34em;
-  color: var(--acid-yellow);
-  text-shadow: 0 2px 10px rgba(0, 34, 128, 0.55);
-}
-.wipe-hud-line {
-  width: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--stark-white), var(--cyan-ice), transparent);
-  transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.wipe-hud.active .wipe-hud-line {
-  width: min(440px, 68vw);
-}
-.wipe-hud-label {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 800;
-  font-size: clamp(36px, 6.2vh, 66px);
-  letter-spacing: 0.14em;
-  color: var(--stark-white);
-  text-shadow: 0 6px 26px rgba(0, 28, 110, 0.45);
-}
-
-.wipe-hud-sub {
-  font-family: var(--font-sans);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.28em;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 2px 12px rgba(0, 28, 110, 0.55);
-  margin-top: 2px;
-}
-
 /* ============================================================
    SHARED VIEW SYSTEM
 ============================================================ */
@@ -547,7 +453,7 @@ html, body {
 }
 
 .center-white-disc:hover {
-  transform: translateZ(14px) scale(1.022);
+  transform: scale(1.022);
   box-shadow: 0 0 42px rgba(56, 228, 255, 0.42), 0 0 0 6px var(--ink-black);
 }
 
@@ -2294,7 +2200,7 @@ html[lang="en"] .persp-front-main {
 /* ============================================================
    MOBILE RESPONSIVE LAYOUT (<= 900px)
 ============================================================ */
-@media (max-width: 900px) {
+@media (max-width:900px),(orientation:portrait) {
   .home-top-left {
     top: 14px;
     left: 14px;

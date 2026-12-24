@@ -23,7 +23,22 @@ window.createStageFX = function createStageFX(canvas) {
   let destroyed = false;
   let lastTime = performance.now();
 
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion=matchMedia('(prefers-reduced-motion:reduce)');
+  let reduceMotion=motion.matches,covered=false;
+  function schedule(){
+    if(!destroyed&&!covered&&!rafId)rafId=requestAnimationFrame(frame);
+  }
+  function motionChanged(){
+    reduceMotion=motion.matches;
+    if(reduceMotion){ripples.length=0;bursts.length=0}
+    schedule();
+  }
+  const coverObserver=new MutationObserver(()=>{
+    covered=!!document.querySelector('dialog[open]');
+    if(!covered)schedule();
+  });
+  document.querySelectorAll('dialog').forEach(dialog=>coverObserver.observe(dialog,{attributes:true,attributeFilter:['open']}));
+  motion.addEventListener('change',motionChanged);
   const shardColors = ['#38E4FF', '#0094FF', '#FFFFFF', '#D8FF00'];
   const phasePalettes = [
     { glow: 'rgba(56, 228, 255, ', warm: 'rgba(255, 255, 255, ' },   // 0: Full Moon (Crystal Ice)
@@ -67,7 +82,8 @@ window.createStageFX = function createStageFX(canvas) {
   const bursts = [];
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    schedule();
+    dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(3600000/(innerWidth*innerHeight)));
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.round(width * dpr);
@@ -76,6 +92,7 @@ window.createStageFX = function createStageFX(canvas) {
   }
 
   function spawnRipple(x, y, burst = true) {
+    if(reduceMotion)return;
     const px = typeof x === 'number' ? x : width * 0.38;
     const py = typeof y === 'number' ? y : height * 0.5;
     for (let i = 0; i < 3; i++) {
@@ -130,6 +147,7 @@ window.createStageFX = function createStageFX(canvas) {
   }
 
   function spawnMoonPulse(x, y, phaseIdx) {
+    if(reduceMotion)return;
     for (let i = 0; i < 2; i++) {
       ripples.push({
         x,
@@ -155,7 +173,7 @@ window.createStageFX = function createStageFX(canvas) {
   let lastTitle;
   function drawWaterMirror(time, mix) {
     if (!allowCaustics) return;
-    const isMobile = width <= 900;
+    const isMobile = width <= 900 || height >= width;
     const horizonY = height * (isMobile ? 0.65 : 0.72);
     const moonX = width * (isMobile ? 0.5 : 0.26) + ptrX * 14;
     const poolX = width * (isMobile ? 0.5 : 0.56) + ptrX * 10;
@@ -300,18 +318,21 @@ window.createStageFX = function createStageFX(canvas) {
   }
 
   function frame(now) {
-    if (destroyed) return;
+    rafId=0;
+    if(destroyed||covered)return;
+    // Decorative effects can idle at 30fps. Keep active ripples responsive.
+    if(!reduceMotion&&now-lastTime<(ripples.length||bursts.length?15:31)){schedule();return}
     const dt = Math.min(now - lastTime, 50);
     lastTime = now;
 
     const targetMix = (mode === 'lune' && allowCaustics) ? 1 : 0;
-    luneMix += (targetMix - luneMix) * 0.085;
+    luneMix=reduceMotion?targetMix:luneMix+(targetMix-luneMix)*.15;
     smoothEnergy += (audioEnergy - smoothEnergy) * 0.14;
 
     ctx.clearRect(0, 0, width, height);
 
     // 1. Water mirror horizon & moonlit reflections
-    drawWaterMirror(now, luneMix);
+    drawWaterMirror(reduceMotion?0:now,luneMix);
 
     // 2. Piano-resonance bokeh motes (with magnetic cursor parting)
     if (allowCaustics) {
@@ -420,21 +441,24 @@ window.createStageFX = function createStageFX(canvas) {
       ctx.restore();
     }
 
-    rafId = requestAnimationFrame(frame);
+    if(!reduceMotion)schedule();
   }
 
   resize();
   window.addEventListener('resize', resize);
-  rafId = requestAnimationFrame(frame);
+
 
   return {
     setMode(nextMode) {
+      schedule();
       mode = nextMode === 'lune' ? 'lune' : 'pop';
     },
     setCausticsVisible(visible) {
+      schedule();
       allowCaustics = !!visible;
     },
     setMoonPhase(phaseIdx) {
+      schedule();
       moonPhase = ((phaseIdx % 5) + 5) % 5;
     },
     setAudioEnergy(val) {
@@ -453,6 +477,8 @@ window.createStageFX = function createStageFX(canvas) {
     spawnMoonPulse,
     destroy() {
       destroyed = true;
+      coverObserver.disconnect();
+      motion.removeEventListener('change',motionChanged);
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
     }

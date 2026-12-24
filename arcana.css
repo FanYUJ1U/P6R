@@ -91,14 +91,14 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
 .dial{mask-image:linear-gradient(transparent 5%,black 18% 82%,transparent 95%)}
 .arc-caption small{color:#dafaff;letter-spacing:.1em}
 .tarot-card-slot:focus-visible{outline:4px solid var(--acid-yellow);outline-offset:6px;z-index:26}
-@media(max-width:900px){
+@media(max-width:900px),(orientation:portrait){
   .tarot-card-slot .card-ribbon-tag{display:none}
   .tarot-card-slot .card-footer-title{font-size:10px;padding:5px;letter-spacing:.04em}
   .tarot-card-slot .card-numeral{font-size:11px;padding:4px}
   .tarot-card-slot .card-face{box-shadow:5px 5px #05080f}
   .tarot-card-slot.highlighted .card-face-front{box-shadow:0 0 0 3px var(--crimson-pop),6px 6px #05080f}
 }
-@media(min-width:901px){
+@media(min-width:901px) and (orientation:landscape){
   .tarot-card-slot{width:min(17.5vw,26vh);height:auto;aspect-ratio:2/3}
   .slot-3{top:51%;left:24%}
   .tarot-card-slot .card-footer-title{font-size:clamp(10px,1.38vh,14px);letter-spacing:.06em}
@@ -127,7 +127,7 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
   color:var(--acid-yellow);opacity:0;translate:-10px 8px;transition:.24s}
 .hnav-item:is(:hover,:focus-visible)::after{opacity:1;translate:0}
 .hnav-item:is(:hover,:focus-visible)::before{box-shadow:inset 0 -4px var(--acid-yellow)}
-@media(min-width:901px){
+@media(min-width:901px) and (orientation:landscape){
   .hnav-item{transition:transform .26s,translate .2s}
   .hnav-item:is(:hover,:focus-visible){translate:var(--pullX,0) var(--pullY,0)}
   #view-home .home-persp-list:has(.hnav-item:hover) .hnav-item:not(:hover){filter:opacity(.65)}
@@ -135,7 +135,7 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
     background:linear-gradient(90deg,#d8ff00 68%,transparent 68% 74%,#38e4ff 74% 88%,transparent 88% 94%,#38e4ff 94%);
     transform:translateZ(120px) skew(-28deg,-2deg);margin:6px 0 0 8px}
 }
-@media(max-width:900px){.hnav-item::after{display:none}.lunar-index{font-size:25px}}
+@media(max-width:900px),(orientation:portrait){.hnav-item::after{display:none}.lunar-index{font-size:25px}}
 @media(prefers-reduced-motion:no-preference){
   #view-profile.active .pfloat-card{animation:unfold .65s cubic-bezier(.2,.8,.2,1) backwards}
   @keyframes unfold{from{translate:0 60px;scale:.9;opacity:0}to{translate:0 0;scale:1;opacity:1}}
@@ -165,7 +165,7 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
 .arc-tools{gap:12px}
 
 /* Leave room for the cassette and the moving centre type. */
-@media(min-width:901px){
+@media(min-width:901px) and (orientation:landscape){
   .home-persp-nav{right:clamp(64px,7vw,180px);top:max(148px,15vh)}
   .hnav-word{font-size:min(6.25vw,10.1vh,126px);letter-spacing:.008em}
   .hnav-sub{font-size:clamp(12px,1.15vw,18px);letter-spacing:.09em;margin-top:4px}
@@ -174,12 +174,12 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
   .layer-perspective-text{left:29%;scale:.89;transform-origin:left center}
   .hnav-item:is(:hover,:focus-visible){transform:translateX(-10px) translateZ(24px) scale(1.035)}
 }
-@media(min-width:901px) and (max-height:760px){
+@media(min-width:901px) and (orientation:landscape) and (max-height:760px){
   .home-persp-list{gap:3px}
   .hnav-item{padding-block:4px}
   .hnav-sub{font-size:12px;padding:2px 10px}
 }
-@media(min-width:901px) and (max-height:600px){
+@media(min-width:901px) and (orientation:landscape) and (max-height:600px){
   .home-persp-nav{top:129px}
   .hnav-word{font-size:7vh}
   .home-persp-list{gap:0}
@@ -218,12 +218,12 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
 .profile-proj-item{counter-increment:proj;position:relative;padding:10px 0 10px 36px;border:0;border-top:1px solid #ffffff42;background:none}
 .profile-proj-item::before{position:absolute;left:0;content:'0' counter(proj);color:#67eaff;font-family:var(--font-mono)}
 .profile-proj-item strong{color:white}
-@media(min-width:901px){
+@media(min-width:901px) and (orientation:landscape){
   .profile-3d-stage{max-width:1500px;padding:106px 5vw 56px;align-content:center;grid-template-columns:1.08fr 1fr;gap:26px}
   .pfloat-card{padding:clamp(16px,1.55vw,28px)}
   .pfloat-b,.pfloat-d{translate:0 12px}
 }
-@media(max-width:900px){
+@media(max-width:900px),(orientation:portrait){
   .profile-3d-stage{align-content:start;gap:22px;padding:114px 22px 44px 14px}
   .pfloat-card-bar,.pfloat-contact-actions,.pfloat-social-row{flex-wrap:wrap}
   .pfloat-meta-grid{gap:12px}
@@ -233,24 +233,6 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
 #view-profile.active .pfloat-c{animation-delay:.12s}
 #view-profile.active .pfloat-d{animation-delay:.18s}
 
-.wipe-base-wave::after{
-  content:'';position:absolute;top:50%;left:50%;translate:-50% -50%;
-  width:min(85vmin,880px);aspect-ratio:1;border-radius:50%;
-  background:repeating-conic-gradient(#8eeaff 0 .35deg,transparent .35deg 3deg);
-  mask:radial-gradient(closest-side,transparent 68%,black 68% 68.5%,transparent 69% 92%,black 92% 97%,transparent 97%);
-  opacity:.46;pointer-events:none
-}
-.wipe-curtain{transition:none}
-.wipe-base-wave{background:linear-gradient(90deg,#061640 5%,#003cbe 44%,#0052e1 74%,#10b6ff)}
-.wipe-base-wave::after{width:67vmin;opacity:.32;transform:skewX(14deg)}
-.wipe-curtain::after{content:attr(data-number);position:absolute;left:31%;top:50%;translate:0 -50%;font:800 70vmin/1 var(--font-display);color:#b6eeff16}
-.wipe-beam-accent{left:23%;width:3px;box-shadow:10px 0 #38e4ff}
-.wipe-hud{transition:opacity .17s ease,transform .26s ease;transform:translateX(calc(-3vw * var(--direction)))}
-.wipe-hud.active{transform:none}
-.wipe-hud-label{font-size:min(7.4vw,8.2vh);letter-spacing:.045em;line-height:1.1}
-.wipe-hud-sub{font-size:clamp(12px,1.2vw,17px)}
-.wipe-hud-kicker{color:#deff29}
-.wipe-hud.active .wipe-hud-line{width:min(570px,72vw);transition:width .32s ease-out}
 @media(prefers-reduced-motion:reduce){
   #arcana::before,.view{transition:none!important}
   #view-profile.active .pfloat-card,#view-home.is-ready *{animation:none!important}
@@ -258,7 +240,7 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
 .profile-cap-head{display:grid;grid-template-columns:auto 1fr;column-gap:6px}
 .profile-cap-tools{grid-column:1/-1}
 .profile-proj-item strong{display:block;color:#bcf6ff}
-@media(min-width:901px){
+@media(min-width:901px) and (orientation:landscape){
   .profile-3d-stage{padding-block:90px 41px;gap:22px}
   .pfloat-card{padding-block:17px;gap:5px}
   .profile-proj-item{padding-block:6px}
@@ -275,3 +257,85 @@ body:has(#arcana[open]) #cursor-core{visibility:hidden}
 @keyframes foilPass{from{background-position:100% 0;opacity:0}40%{opacity:1}to{background-position:0 0;opacity:0}}
 .dealing .tarot-card-slot{transition:none}
 #view-tarot.active{transform:none}
+
+/* Keep the arc and crosshairs in place when the cards land. */
+.star-chart{
+  position:absolute;left:35%;top:53%;z-index:3;width:min(68vw,96dvh);
+  translate:-50% -50%;rotate:var(--bearing,0deg);color:#0055e87a;
+  pointer-events:none;overflow:visible;transition:rotate 1s cubic-bezier(.23,.78,.2,1)
+}
+.eclipse .star-chart{color:#88f7ffad}
+#view-tarot{background:linear-gradient(117deg,#00b7ff 35%,#0054ef 83%,#0043cd)}
+.tarot-white-half{background:radial-gradient(#153cd72e 1px,transparent 1.2px) 0 0/8px 8px,#f5fbff}
+.tarot-watermark{bottom:-.07em;left:11%;color:#054cf81c;letter-spacing:-.04em}
+@media(min-width:901px) and (orientation:landscape){
+  .floating-cards-stage{
+    inset:0 auto auto 35%;width:68%;height:100%;translate:-50% 0;
+    --width:min(19vw,36dvh);--span:min(13.6vw,26dvh)
+  }
+  .floating-cards-stage .tarot-card-slot{
+    width:var(--width);height:auto;aspect-ratio:2/3;
+    left:calc(50% - var(--width)/2 + var(--i)*var(--span));
+    top:calc(52% - var(--width)*.75 + var(--drop));rotate:var(--angle);
+    transform:none;transition:transform .46s cubic-bezier(.24,.7,.2,1),rotate .45s
+  }
+  .slot-0{--i:-1.5;--angle:-15deg;--drop:5.8vh}
+  .slot-1{--i:-.5;--angle:-5deg;--drop:0px}
+  .slot-2{--i:.5;--angle:5deg;--drop:0px}
+  .slot-3{--i:1.5;--angle:15deg;--drop:5.8vh}
+  .tarot-card-slot .card-face-front{box-shadow:6px 7px #03091c,12px 22px 28px #00165c40}
+  .floating-cards-stage .tarot-card-slot.highlighted{
+    z-index:6;rotate:calc(var(--angle)*.38);transform:translateY(-10%) scale(1.07)
+  }
+  .floating-cards-stage .highlighted .card-face-front{box-shadow:0 0 0 4px #e71a39,9px 10px #020d2a,9px 25px 25px #021a5444}
+  .tarot-card-slot .card-ribbon-tag{right:-5%;bottom:19%;opacity:0}
+  .tarot-card-slot.highlighted .card-ribbon-tag{opacity:1}
+  .tarot-right-stage{right:2%;width:29%;top:10%;height:87%;pointer-events:none}
+  .pmenu-item{padding-inline:clamp(14px,2vw,40px);pointer-events:auto}
+  .pmenu-word{font-size:min(5.1vw,7.6vh);color:#c3eaff}
+  .pmenu-the{font-size:clamp(13px,1.25vw,22px)}
+  .pmenu-sub{color:white}
+  .pmenu-item.active,.pmenu-item:hover{transform:translateX(-8px) translateZ(18px) scale(1.035)}
+  .tarot-title-lockup{margin-top:min(3.2vh,34px)}
+  .tarot-big-title{font-size:clamp(30px,5.9vh,80px)}
+  .tarot-sub-bar{font-size:min(1.08vw,1.65vh);padding:6px 12px}
+}
+@media(max-width:900px),(orientation:portrait){
+  #view-tarot{overflow-x:hidden;overscroll-behavior:contain}
+  #view-tarot .tarot-watermark{display:none}
+  .star-chart{top:52%;left:50%;width:110%}
+  #view-tarot .perspective-menu-list{display:none}
+  .floating-cards-stage{
+    margin:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:46px 14px;
+    width:min(94%,max(330px,51dvh));padding:156px 10px 60px
+  }
+  .tarot-card-slot{aspect-ratio:2/3;height:auto}
+  .tarot-card-slot .card-ribbon-tag{
+    display:block;right:auto;left:50%;translate:-50% 0;bottom:-31px;
+    text-align:center;transform:skew(-9deg);white-space:nowrap;padding:4px 10px
+  }
+  .tarot-card-slot .card-ribbon-en{display:none}
+  .tarot-card-slot .card-ribbon-zh{font-size:11px}
+  .tarot-card-slot .card-numeral,.tarot-card-slot .card-footer-title{font-size:clamp(9px,2.65vw,14px)}
+  .tarot-right-stage{position:absolute;inset:99px 5% auto;width:auto;padding:0;pointer-events:none}
+  .tarot-title-lockup{display:flex;margin:0;width:100%;justify-content:space-between;align-items:center;gap:5px}
+  .tarot-big-title{padding:5px 9px;background:#f5fbff;font:italic 800 clamp(23px,7.5vw,48px)/.83 var(--font-display);transform:rotate(-5deg);color:#061c47}
+  .tarot-big-title br{display:none}
+  .tarot-sub-bar{font-size:clamp(10px,2.65vw,15px);padding:6px 10px;letter-spacing:.04em;margin:0;transform:skew(-8deg)}
+  .eclipse .tarot-big-title{background:#00359d;color:white}
+}
+@media(max-width:900px) and (orientation:landscape){
+  .floating-cards-stage{width:min(96%,154dvh);grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:98px 6px 46px}
+  .tarot-right-stage{top:51px;left:8%;right:8%}
+  .tarot-big-title{font-size:27px}
+  .tarot-sub-bar{font-size:11px}
+  .star-chart{width:75%}
+  .tarot-card-slot .card-numeral,.tarot-card-slot .card-footer-title{font-size:10px}
+}
+@media(max-height:510px) and (orientation:landscape){
+  #arcana{--card:54dvh}
+  .arc-tools{right:3%;top:36%;bottom:auto;flex-direction:column;align-items:center}
+  .arc-caption{left:3%;width:20%;bottom:41%}
+  .arc-caption strong{font-size:18px}
+}
+#view-tarot .card-face-front,.miniature,.flight .card-face-front{background:#081430 url("assets/arcana-back.svg") center/cover}

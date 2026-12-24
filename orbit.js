@@ -8,6 +8,14 @@ const orbit = (() => {
   modal.setAttribute('aria-labelledby','case-heading');
   document.body.append(modal);
   let index=0, works=[], en=false, start=null, locked=0, closing=false;
+  const edition=find('.edition'), number=edition.querySelector('b'), jumps=edition.querySelector('nav');
+  const inks=[
+    ['#0045ed','#092192','#eaff00'], ['#005ec8','#04206c','#51fff9'],
+    ['#2546c6','#050f42','#ffd732'], ['#3242e4','#240e73','#ff987a'],
+    ['#112c9d','#061139','#ffe49c']
+  ];
+  const two=n=>String(n).padStart(2,'0');
+  let dial=0;
   const notes=[
     ['用朱红日轮压住远山，浪尖向内收拢，把视线引到一叶白帆。竖排标题沿右侧落下，给海面留出横向延伸的空间。','The red sun anchors the horizon. Curling waves lead to a lone sail, while the vertical title leaves the horizon open.'],
     ['让水花越过建筑轮廓，借青色和黑色的反差，把防水材料与建筑表面的关系浓缩在一张图里。','Cyan spray cuts across a building silhouette, connecting waterproof materials with the surfaces they protect.'],
@@ -18,7 +26,24 @@ const orbit = (() => {
   const art = i => '<span class="print" style="background-position:'+((i%3)*50)+'% '+(i>2?100:0)+'%"></span>';
   function select(n){
     const count=works.length;
+    const previous=index;
     index=(n+count)%count;
+    const step=(index-previous+count+2)%count-2;
+    if(step)dial+=step*36;
+    if(!step && number.textContent==='')dial=18;
+    find('.orbit-marker').style.rotate=dial+'deg';
+    const [blue,deep,spot]=inks[index];
+    view.style.setProperty('--blue',blue);
+    view.style.setProperty('--deep',deep);
+    view.style.setProperty('--spot',spot);
+    number.textContent=two(index+1);
+    if(step&&!reduced.matches&&!modal.open){
+      const dir=Math.sign(step);
+      number.animate([{translate:'0 '+dir*100+'%'},{translate:'0 0'}],
+        {duration:490,easing:'cubic-bezier(.18,.76,.16,1)'});
+      find('.orbit-controls output').animate([{opacity:0,translate:dir*18+'px 0'},{opacity:1,translate:'0 0'}],
+        {duration:320,easing:'ease-out'});
+    }
     [...rail.children].forEach((el,i)=>{
       const d=(i-index+count+2)%count-2;
       const wrap=Math.abs(Number(el.dataset.pos)-d)>2;
@@ -28,10 +53,13 @@ const orbit = (() => {
         el.animate([{opacity:0},{opacity:0,offset:.65},{opacity:portrait.matches?0:1}],620);
       }
       el.setAttribute('aria-current',String(d===0));
+      jumps.children[i].setAttribute('aria-current',String(d===0));
     });
-    controls.querySelector('strong').textContent='0'+(index+1)+' / 0'+count;
+    if(rail.contains(document.activeElement)&&!modal.open){
+      rail.children[index].focus({preventScroll:true});
+    }
+    controls.querySelector('strong').textContent=two(index+1)+' / '+two(count);
     find('output').textContent=works[index].sub;
-    find('.luna div').style.rotate=(index*8)+'deg';
   }
   function render(projects,lang){
     en=lang==='en';
@@ -39,6 +67,9 @@ const orbit = (() => {
       desc:en?'A cover study for the gallery, inspired by Japanese woodblock travel prints.':'为失重展厅创作的封面习作，取材于浮世绘旅行版画中的海浪、远山和帆船。'},
       ...projects.map(p=>({...p,sub:p.sub.split(' · 正在搭建中')[0],desc:p.desc.replace(/^(?:【.*?】过往商业沉淀：|\[.*?\] )/,'')}))];
     rail.replaceChildren();
+    jumps.replaceChildren();
+    jumps.setAttribute('aria-label',en?'Project index':'作品索引');
+    edition.querySelector('span').textContent='/ '+two(works.length);
     works.forEach((p,i)=>{
       const el=document.createElement('button');
       el.className='folio';
@@ -46,7 +77,12 @@ const orbit = (() => {
       el.style.setProperty('--period',4+i*.54+'s');
       el.innerHTML='<span class="mount">'+art(i)+'</span>';
       el.onclick=()=>i===index?openCase():select(i);
+      el.setAttribute('aria-haspopup','dialog');
       rail.append(el);
+      const jump=document.createElement('button');
+      jump.title=jump.ariaLabel=two(i+1)+' · '+p.sub;
+      jump.onclick=()=>select(i);
+      jumps.append(jump);
     });
     find('.previous').ariaLabel=en?'Previous':'上一件';
     find('.next').ariaLabel=en?'Next':'下一件';
@@ -228,7 +264,11 @@ const orbit = (() => {
       previous.animate([{visibility:'visible',opacity:1},{visibility:'visible',opacity:0}],
         {duration:450,easing:'ease-in'});
       luna.animate([{transform:'translate('+x+'px,'+y+'px) scale('+scale+')'},{transform:'none'}],opts);
-      luna.firstElementChild.animate([{transform:'translate(110%,-50%)'},{transform:'none'}],opts);
+      find('.orbit-scale').animate([{rotate:'-58deg',opacity:0},{rotate:'0deg',opacity:1}],opts);
+      for(const [i,el] of [find('.orbit-title'),edition,controls].entries()){
+        el.animate([{translate:(i===0?'-5vw':i===1?'5vw':'0')+' 2vh',opacity:0},
+          {translate:'0 0',opacity:1}],{delay:390+i*135,duration:690,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'});
+      }
       await rail.animate([{opacity:0,transform:'translateY(22%) scale(.55)'},{opacity:1,transform:'none'}],opts).finished;
     } finally {
       view.style.removeProperty('z-index');

@@ -7,7 +7,8 @@
 (() => {
   const cfg = window.SITE_CONFIG;
   const root = document.documentElement;
-  let currentLang = localStorage.getItem('site_lang') === 'en' ? 'en' : 'zh';
+  let currentLang='zh';
+  try{if(localStorage.getItem('site_lang')==='en')currentLang='en'}catch{}
   let moonPhase = 0;
   let eclipse = false, previousLune = false;
   function phaseLabel(dict){
@@ -59,9 +60,20 @@
     `;
   }
 
+  // The four original prints are shared by the fan and the profile thumbnails.
+  // Fetch them only when either section is requested or its link is approached.
+  let cardsReady=false;
+  function prepareCards(){
+    if(cardsReady)return;
+    renderTarotSection(t());
+    renderProfileView(t());
+    cardsReady=true;
+  }
+
   function renderTarotSection(dict) {
     const cardsContainer = document.getElementById('floating-cards-stage');
     const menuContainer = document.getElementById('perspective-menu-list');
+    cardsContainer.parentElement.style.setProperty('--bearing','0deg');
     cardsContainer.innerHTML = '';
     menuContainer.innerHTML = '';
 
@@ -73,7 +85,7 @@
       slot.innerHTML = `
         <div class="card-flipper">
           <div class="card-face card-face-front">
-            <img class="card-artwork-bg" src="${card.img}" alt="${card.backTitle}" />
+            <img class="card-artwork-bg" decoding="async" fetchpriority="low" src="${card.img}" alt="${card.backTitle}" />
             ${getOrnateFrameSvg()}
             <div class="card-foil-sheen"></div>
             <div class="card-numeral">${card.numeral}</div>
@@ -111,14 +123,19 @@
         <span class="pmenu-sub">${card.ribbonZh}</span>
       `;
       const activate = () => {
+        cardsContainer.parentElement.style.setProperty('--bearing',i*43+'deg');
         menuContainer.querySelectorAll('.pmenu-item').forEach((p) => p.classList.remove('active'));
         mItem.classList.add('active');
         cardsContainer.querySelectorAll('.tarot-card-slot').forEach((c) => {
           c.classList.toggle('highlighted', c.dataset.card === String(i));
         });
       };
+      slot.addEventListener('arcana-select',activate);
       for (const target of [slot,mItem]) {
-        target.addEventListener('mouseenter',activate);
+        // Layout changes and dialog dismissal can fire mouseenter on a stationary cursor.
+        target.addEventListener('pointermove',e=>{
+          if(e.pointerType==='mouse'&&(e.movementX||e.movementY)&&!mItem.classList.contains('active'))activate();
+        });
         target.addEventListener('focus',activate);
         target.addEventListener('click',() => {
           activate();
@@ -171,7 +188,7 @@
       item.setAttribute('aria-haspopup','dialog');
       item.setAttribute('aria-label',c.backTitle+' · '+c.numeral);
       item.innerHTML = `
-        <span class="miniature"><img alt="" src="${c.img}" />
+        <span class="miniature"><img alt="" decoding="async" fetchpriority="low" src="${c.img}" />
           <b>${c.numeral.split(' ')[0]}</b>
         </span>
         <strong>${c.ribbonZh}</strong>
@@ -197,7 +214,7 @@
 
   function applyLanguage(lang) {
     currentLang = lang === 'en' ? 'en' : 'zh';
-    localStorage.setItem('site_lang', currentLang);
+    try{localStorage.setItem('site_lang',currentLang)}catch{}
     const dict = t();
 
     document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-CN';
@@ -214,6 +231,7 @@
 
     // Home copy
     document.getElementById('moon-aperture').setAttribute('aria-label',moonLabel());
+    syncPicker();
     const isLune = document.getElementById('view-home').classList.contains('lune-mode');
     document.getElementById('mode-label').textContent = modeName(dict,isLune);
     document.getElementById('replay-intro-label').textContent = dict.replayIntro;
@@ -257,7 +275,7 @@
     document.getElementById('tarot-back-btn').textContent = dict.subpage.back;
     document.getElementById('tarot-profile-btn').textContent = dict.subpage.toProfile;
     document.getElementById('tarot-next-btn').textContent = dict.subpage.toWorks;
-    document.getElementById('tarot-big-title').innerHTML = dict.subpage.capTitle;
+    document.getElementById('tarot-big-title').innerHTML = dict.subpage.capTitle.replace('<br />', ' <br />');
     document.getElementById('tarot-sub-bar').textContent = dict.subpage.capHint;
 
     document.getElementById('depth-back-btn').textContent = dict.subpage.back;
@@ -268,14 +286,21 @@
     document.getElementById('profile-skills-btn').textContent = dict.subpage.toCap;
     document.getElementById('profile-works-btn').textContent = dict.subpage.toWorks;
 
-    renderTarotSection(dict);
+    if(cardsReady){
+      renderTarotSection(dict);
+      renderProfileView(dict);
+    }
     orbit.render(dict.projects,currentLang);
-    renderProfileView(dict);
   }
 
   // 2. Canvas FX, Pure Vector Pointer & Mouse Parallax
   const stageFX = window.createStageFX(document.getElementById('stage-canvas'));
 
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let parallaxFrame=0, lastEnergy='';
+  function requestParallax(){
+    if(!parallaxFrame&&!motion.matches)parallaxFrame=requestAnimationFrame(tickParallax);
+  }
   let targetX = 0, targetY = 0;
   let curX = 0, curY = 0;
 
@@ -283,6 +308,8 @@
   let lastWakeX = -999, lastWakeY = -999;
 
   window.addEventListener('mousemove', (e) => {
+    if(motion.matches||!viewHome.classList.contains('active')||viewHome.inert||e.target.closest('dialog'))return;
+    requestParallax();
     targetX = (e.clientX / window.innerWidth - 0.5) * 2;
     targetY = (e.clientY / window.innerHeight - 0.5) * 2;
     ptrPx = e.clientX;
@@ -302,20 +329,33 @@
   });
 
   function tickParallax() {
-    curX += (targetX - curX) * 0.08;
-    curY += (targetY - curY) * 0.08;
-    root.style.setProperty('--ry', (curX * 2.4).toFixed(3) + 'deg');
-    root.style.setProperty('--rx', (-curY * 1.8).toFixed(3) + 'deg');
-    root.style.setProperty('--px', (curX * 28).toFixed(2) + 'px');
-    root.style.setProperty('--py', (curY * 20).toFixed(2) + 'px');
-    stageFX.setPointer(curX, curY, ptrPx, ptrPy);
-
-    const energy = mdPlayer ? mdPlayer.getEnergy() : 0;
-    stageFX.setAudioEnergy(energy);
-    root.style.setProperty('--audio-energy', energy.toFixed(3));
-    requestAnimationFrame(tickParallax);
+    parallaxFrame=0;
+    if(!viewHome.classList.contains('active')||document.querySelector('dialog[open]'))return;
+    const moving=curX!==targetX||curY!==targetY;
+    if(moving){
+      const settled=Math.abs(targetX-curX)+Math.abs(targetY-curY)<.001;
+      curX=settled?targetX:curX+(targetX-curX)*.11;
+      curY=settled?targetY:curY+(targetY-curY)*.11;
+      root.style.setProperty('--ry',(curX*2.4).toFixed(3)+'deg');
+      root.style.setProperty('--rx',(-curY*1.8).toFixed(3)+'deg');
+      root.style.setProperty('--px',(curX*28).toFixed(2)+'px');
+      root.style.setProperty('--py',(curY*20).toFixed(2)+'px');
+      stageFX.setPointer(curX,curY,ptrPx,ptrPy);
+    }
+    const energy=mdPlayer.getEnergy().toFixed(3);
+    if(lastEnergy!==energy){
+      lastEnergy=energy;
+      root.style.setProperty('--audio-energy',energy);
+      stageFX.setAudioEnergy(energy);
+    }
+    if(moving||mdPlayer.isPlaying()||Number(energy)>0)requestParallax();
   }
-  requestAnimationFrame(tickParallax);
+  motion.addEventListener('change',()=>{
+    targetX=targetY=curX=curY=0;
+    for(const key of ['--px','--py','--rx','--ry'])root.style.removeProperty(key);
+    stageFX.setPointer(0,0);
+    requestParallax();
+  });
 
   // 3. Home Stage, Interactive Moon Phase Dial & 3-Act Intro Sequence
   const viewHome = document.getElementById('view-home');
@@ -325,6 +365,8 @@
     mdPlayer.playWaterChime(moonPhase);
   });
 
+  new MutationObserver(requestParallax).observe(viewHome,{attributes:true,attributeFilter:['class','inert']});
+  document.addEventListener('close',requestParallax,true);
   const moonAperture = document.getElementById('moon-aperture');
   function moonLabel(){
     const en=currentLang==='en';
@@ -332,18 +374,45 @@
     if(moonPhase===4)return en?'Enter eclipse':'进入月食';
     return en?'Switch moon phase':'切换月相';
   }
-  function cycleMoonPhase(e) {
-    if (e) e.stopPropagation();
-    if(eclipse || moonPhase===4){
-      eclipse=!eclipse;
-      if(eclipse) previousLune=viewHome.classList.contains('lune-mode');
-      const night=eclipse || previousLune;
-      root.classList.toggle('eclipse',eclipse);
+  const picker=document.getElementById('phase-picker');
+  const phases=['M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20',
+    'M12 2a10 10 0 0 0 0 20C19 20 19 4 12 2',
+    'M12 2a10 10 0 0 0 0 20Z','M12 2a10 10 0 0 0 0 20Q1 12 12 2',
+    'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14',
+    'M12 0Q13 11 24 12Q13 13 12 24Q11 13 0 12Q11 11 12 0'];
+  phases.forEach((path,i)=>{
+    const button=document.createElement('button');
+    button.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="'+path+'"/></svg>';
+    button.onclick=()=>setPhase(i);
+    picker.append(button);
+  });
+  function syncPicker(){
+    const en=currentLang==='en';
+    picker.ariaLabel=en?'Lunar phases':'选择月相';
+    const labels=[...t().moonPhases,en?'Total eclipse':'月全食'];
+    [...picker.children].forEach((button,i)=>{
+      button.title=button.ariaLabel=labels[i];
+      button.setAttribute('aria-pressed',String(i===(eclipse?5:moonPhase)));
+    });
+  }
+  function cycleMoonPhase(e){
+    e?.stopPropagation();
+    setPhase(eclipse?0:moonPhase+1);
+  }
+  function setPhase(phase){
+    if(phase===(eclipse?5:moonPhase))return;
+    const total=phase===5;
+    if(total!==eclipse){
+      eclipse=total;
+      if(total)previousLune=viewHome.classList.contains('lune-mode');
+      const night=total||previousLune;
+      root.classList.toggle('eclipse',total);
       viewHome.classList.toggle('lune-mode',night);
       stageFX.setMode(night?'lune':'pop');
       modeLabel.textContent=modeName(t(),night);
-      moonPhase=eclipse?4:0;
-    } else moonPhase++;
+    }
+    moonPhase=Math.min(phase,4);
+    syncPicker();
     if (moonAperture) {
       moonAperture.dataset.phase = String(moonPhase);
       moonAperture.setAttribute('aria-label',moonLabel());
@@ -418,6 +487,7 @@
   const mdVolumeSlider = document.getElementById('md-volume-slider');
 
   mdPlayer.subscribe((state) => {
+    requestParallax();
     const dict = t();
     cassetteEl.classList.toggle('playing', state.playing);
     viewHome.classList.toggle('music-playing', state.playing);
@@ -457,7 +527,7 @@
       const file = e.target.files && e.target.files[0];
       if (file) {
         mdPlayer.loadLocalFile(file);
-        copyTextWithToast(`LOADED: ${file.name}`);
+        showToast((currentLang==="en"?"Loaded · ":"已载入 · ")+file.name);
       }
     });
   }
@@ -469,19 +539,7 @@
     });
   });
 
-  // 7. Immersive Luminous Azure-Prism View Transitions (EN Primary + ZH Sub)
-  const wipeCurtain = document.getElementById('wipe-curtain');
-  const wipeHud = document.getElementById('wipe-hud');
-  const wipeHudLabel = document.getElementById('wipe-hud-label');
-  const wipeHudSub = document.getElementById('wipe-hud-sub');
-  const VIEW_HUD_TITLES = {
-    'view-home': { en: 'HOME // STAGE', zh: '主页舞台' },
-    'view-tarot': { en: 'SKILLS // MATRIX', zh: '核心能力矩阵' },
-    'view-depth': { en: 'WORKS // ARCHIVE', zh: '失重展厅' },
-    'view-profile': { en: 'PROFILE // DOSSIER', zh: '个人档案与履历' }
-  };
-  let transitioning = false;
-
+  // 7. Page transitions
   async function dealTarot(current,next) {
     const sky=document.createElement('div');
     sky.className='deal-sky';
@@ -512,10 +570,11 @@
         const b=bounds[i], k=i-1.5;
         const dx=innerWidth/2-b.left-b.width/2,dy=innerHeight/2-b.top-b.height/2;
         const pose=(x,y,r,s)=>({translate:x+'px '+y+'px',rotate:r+'deg',scale:String(s)});
+        const rest=getComputedStyle(el).rotate;
         const stack=pose(dx,dy,k*3,.84);
         const fan=pose(dx+k*Math.min(innerWidth*.117,155),dy+Math.abs(k)*24-25,k*14,.89);
         play(el,[{...pose(dx,dy+85,-18,.62),opacity:0},{...stack,opacity:1,offset:.43},fan],780,90+i*30);
-        play(el,[fan,pose(0,0,0,1)],780,870+i*84,'cubic-bezier(.32,.04,.15,1)');
+        play(el,[fan,{...pose(0,0,0,1),rotate:rest==='none'?'0deg':rest}],780,870+i*84,'cubic-bezier(.32,.04,.15,1)');
         motions.at(-1).effect.updateTiming({fill:'forwards'});
         play(el.querySelector('.card-flipper'),[{transform:'rotateY(-180deg)'},{transform:'rotateY(0deg)'}],620,870+i*84,'ease-in-out');
         play(el.querySelector('.card-ribbon-tag'),[{opacity:0,translate:'18px 0'},{opacity:1,translate:'0 0'}],330,1280+i*84);
@@ -531,7 +590,6 @@
       next.classList.remove('dealing');
       next.inert=false;
       stageFX.setCausticsVisible(false);
-      transitioning=false;
     }
   }
 
@@ -587,7 +645,6 @@
       next.classList.remove('scanning');
       next.inert=false;
       stageFX.setCausticsVisible(false);
-      transitioning=false;
     }
   }
 
@@ -652,88 +709,119 @@
       if(!home.classList.contains('active'))reveal();
       layers.forEach(el=>el.remove());
       home.inert=false;
-      transitioning=false;
     }
   }
 
-  async function switchView(targetId) {
-    if (transitioning) return;
-    const current = document.querySelector('.view.active');
-    const next = document.getElementById(targetId);
-    if (!next || current === next) return;
-
-    transitioning = true;
-    if(targetId==='view-home' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-      return returnThroughEclipse(current,next);
-    }
-    if(targetId==='view-profile' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-      return revealProfile(current,next);
-    }
-    if(targetId==='view-tarot' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-      return dealTarot(current,next);
-    }
-    if (targetId === 'view-depth') {
-      current.inert = next.inert = true;
-      try {
-        await orbit.enter(current, current.id === 'view-home' ? moonAperture : null);
-      } finally {
-        stageFX.setCausticsVisible(false);
-        next.inert = false;
-        transitioning = false;
-      }
-      return;
-    }
-    const hudMeta = VIEW_HUD_TITLES[targetId] || { en: 'PHASE // NEXT', zh: '切换视图' };
-    if (wipeHudLabel) wipeHudLabel.textContent = hudMeta.en;
-    if (wipeHudSub) wipeHudSub.textContent = hudMeta.zh;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const reverse = targetId === 'view-home';
-    const swipe = async (from,to,duration) => {
-      const layer = wipeCurtain.animate([from,to].map(x=>({
-        transform:'translateX('+(reverse?-x:x)+'%) skewX(-14deg)'
-      })),{duration,easing:'cubic-bezier(.65,0,.18,1)',fill:'forwards'});
-      await layer.finished;
-      wipeCurtain.style.transform = 'translateX('+(reverse?-to:to)+'%) skewX(-14deg)';
-      layer.cancel();
-    };
-    const order = ['view-home','view-depth','view-tarot','view-profile'].indexOf(targetId);
-    wipeCurtain.dataset.number = '0'+order;
-    wipeHud.querySelector('.wipe-hud-kicker').textContent='FANYUJIU    /    0'+order;
-    wipeHud.style.setProperty('--direction',reverse?'-1':'1');
-    current.inert = true;
-    if (!reduced) {
-      await swipe(-115,0,395);
-      wipeHud.classList.add('active');
-    }
+  // 8. Let every address resolve to one view. Browser navigation may arrive mid-deal.
+  const routes=new Map([['','view-home'],['#works','view-depth'],['#skills','view-tarot'],
+                         ['#profile','view-profile'],['#side-b','lab']]);
+  const lab=document.getElementById('lab');
+  const activePage=()=>document.querySelector('.view.active');
+  const destination=()=>routes.get(location.hash)||'view-home';
+  let transitioning=false,homeButton=null;
+  function showImmediately(current,next){
     current.classList.remove('active');
-    next.inert=false;
+    current.inert=true;
     next.scrollTop=0;
     next.classList.add('active');
-    stageFX.setCausticsVisible(targetId === 'view-home');
-    if (!reduced) {
-      await new Promise(done=>setTimeout(done,420));
-      wipeHud.classList.remove('active');
-      await swipe(0,115,480);
-      wipeCurtain.style.transform='';
-    }
-    transitioning=false;
+    next.inert=false;
+    stageFX.setCausticsVisible(next===viewHome);
   }
-
-  document.querySelectorAll('[data-goto]').forEach((btn) => {
-    btn.addEventListener('click', () => switchView(btn.dataset.goto));
+  async function syncPage(){
+    if(transitioning)return;
+    transitioning=true;
+    let requested=destination();
+    try{
+      introSeq.skip();
+      const dialog=document.querySelector('dialog[open]');
+      if(dialog){
+        if(dialog===lab&&destination()==='lab')return;
+        const closed=new Promise(done=>dialog.addEventListener('close',done,{once:true}));
+        if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();
+        await closed;
+      }
+      const current=activePage(),target=destination();
+      requested=target;
+      const next=document.getElementById(target==='lab'?'view-home':target);
+      if(target==='view-profile'||target==='view-tarot')prepareCards();
+      if(current!==next){
+        if(motion.matches)showImmediately(current,next);
+        else if(next===viewHome)await returnThroughEclipse(current,next);
+        else if(next.id==='view-profile')await revealProfile(current,next);
+        else if(next.id==='view-tarot')await dealTarot(current,next);
+        else{
+          current.inert=next.inert=true;
+          try{await orbit.enter(current,current===viewHome?moonAperture:null)}
+          finally{stageFX.setCausticsVisible(false);next.inert=false}
+        }
+        // The last address wins if back/forward was pressed during the animation.
+        if(target!==destination())return;
+        const focus=next===viewHome?(homeButton||next.querySelector('.hnav-item')):next.querySelector('[data-goto="view-home"]');
+        focus?.focus({preventScroll:true});
+      }
+      if(target==='lab'&&!lab.open)lab.dispatchEvent(new Event('showlab'));
+    }finally{
+      transitioning=false;
+      if(requested!==destination())queueMicrotask(syncPage);
+    }
+  }
+  function navigate(id){
+    if(transitioning||id===destination())return;
+    const route=[...routes].find(([,page])=>id===page);
+    if(!route)return;
+    if(id==='view-home'&&history.state?.fromHome){
+      history.back();
+      return;
+    }
+    history.pushState({fromHome:activePage()===viewHome},'',route[0]||location.href.split('#')[0]);
+    syncPage();
+  }
+  document.querySelectorAll('[data-goto]').forEach(btn=>{
+    if(['view-profile','view-tarot'].includes(btn.dataset.goto)){
+      for(const event of ['pointerenter','focus'])btn.addEventListener(event,prepareCards,{once:true});
+    }
+    btn.addEventListener('click',()=>{
+      if(viewHome.contains(btn))homeButton=btn;
+      navigate(btn.dataset.goto);
+    });
+  });
+  window.addEventListener('hashchange',syncPage);
+  window.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!event.repeat&&!event.defaultPrevented&&!document.querySelector('dialog[open]')&&activePage()!==viewHome){
+      event.preventDefault();
+      navigate('view-home');
+    }
+  });
+  lab.addEventListener('close',()=>{
+    if(destination()!=='lab'||transitioning)return;
+    if(history.state?.fromHome)history.back();
+    else history.replaceState(null,'',location.href.split('#')[0]);
   });
 
   // 9. Copy Contact Toast
   const toastBar = document.getElementById('toast-bar');
   let toastTimer = null;
-  function copyTextWithToast(value) {
-    toastBar.textContent = `COPIED: ${value}`;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(value).catch(() => {});
-    }
+  function showToast(message){
+    toastBar.textContent=message;
     toastBar.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastBar.classList.remove('show'), 2400);
+    toastTimer=setTimeout(()=>toastBar.classList.remove('show'),2400);
+  }
+  const manual=document.getElementById('manual-copy');
+  const valueField=manual.querySelector('input');
+  valueField.onclick=()=>valueField.select();
+  async function copyTextWithToast(value){
+    try{
+      await navigator.clipboard.writeText(value);
+      showToast((currentLang==='en'?'Copied · ':'已复制 · ')+value);
+    }catch{
+      toastBar.classList.remove('show');
+      manual.querySelector('label').textContent=currentLang==='en'?
+        'Select and copy this contact':'请手动复制联系方式';
+      valueField.value=value;
+      if(!manual.open)manual.showModal();
+      valueField.select();
+    }
   }
 
   document.getElementById('copy-contact-btn').addEventListener('click', () => copyTextWithToast(cfg.contact.email));
@@ -743,5 +831,9 @@
   // Initialize Language & Play Opening Animation
   renderOrbitalAndBackdrop();
   applyLanguage(currentLang);
-  introSeq.play();
+  if(destination()==='view-home')introSeq.play();
+  else{
+    viewHome.classList.replace('is-entering','is-ready');
+    syncPage();
+  }
 })();

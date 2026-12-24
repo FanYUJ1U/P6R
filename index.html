@@ -23,18 +23,14 @@
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2305080F'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23FFFFFF'/%3E%3Ccircle cx='44' cy='20' r='8' fill='%23D8FF00'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%2338E4FF' stroke-width='3'/%3E%3C/svg%3E"
   />
   <link rel="preload" as="image" href="assets/arcana-back.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@500;700;900&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="styles.css?v=24" />
-  <link rel="stylesheet" href="arcana.css?v=24">
-  <link rel="stylesheet" href="dossier.css?v=24">
-<link rel="stylesheet" href="orbit.css?v=24">
-  <link rel="stylesheet" href="interaction.css?v=24">
-  <link rel="stylesheet" href="side.css?v=26">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/noto-sans-sc-latin-900-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=27" />
+  <link rel="stylesheet" href="arcana.css?v=27">
+  <link rel="stylesheet" href="dossier.css?v=27">
+  <link rel="stylesheet" href="orbit.css?v=27">
+  <link rel="stylesheet" href="interaction.css?v=27">
+  <link rel="stylesheet" href="side.css?v=27">
 </head>
 <body>
   <div class="app-shell">
@@ -63,20 +59,6 @@
       <div class="rise-type rise-negative"><svg viewBox="0 0 1080 210"><text id="intro-hero-ghost" textLength="1000" lengthAdjust="spacingAndGlyphs" x="40" y="171"></text></svg></div>
       <div id="intro-kicker"></div>
       <div id="intro-skip-tip" class="intro-skip-tip"></div>
-    </div>
-
-    <!-- Immersive Luminous P3R Azure-Prism View Transition -->
-    <div id="wipe-curtain" class="wipe-curtain" aria-hidden="true">
-      <div class="wipe-base-wave"></div>
-      <div class="wipe-beam wipe-beam-1"></div>
-      <div class="wipe-beam wipe-beam-2"></div>
-      <div class="wipe-beam wipe-beam-accent"></div>
-    </div>
-    <div id="wipe-hud" class="wipe-hud notranslate" translate="no" aria-hidden="true">
-      <span class="wipe-hud-kicker">PHASE // TRANSITION</span>
-      <div class="wipe-hud-line"></div>
-      <span id="wipe-hud-label" class="wipe-hud-label">SKILLS // MATRIX</span>
-      <span id="wipe-hud-sub" class="wipe-hud-sub">核心能力矩阵</span>
     </div>
 
     <!-- Foreground Canvas (Water Caustics + Click Ripples + Drifting Shards + Butterflies) -->
@@ -110,7 +92,9 @@
             <div class="moon-phase-shadow"></div>
           </div>
           <div class="moon-graphic-cut"></div>
+          <div id="phase-picker" role="group" aria-label="月相"></div>
 
+          <div class="orbit-window">
           <svg class="orbital-type-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <path id="orbital-circle-path" d="M 200,200 m -170,0 a 170,170 0 1,1 340,0 a 170,170 0 1,1 -340,0" />
@@ -119,6 +103,7 @@
               <textPath id="orbital-text-path" href="#orbital-circle-path" startOffset="0%"></textPath>
             </text>
           </svg>
+          </div>
 
           <div class="eclipse-ring-a"></div>
           <div class="eclipse-ring-b"></div>
@@ -132,6 +117,19 @@
             <div id="persp-front-ghost" class="persp-front-ghost" aria-hidden="true">FORM IN MOTION.</div>
             <div id="persp-front-main" class="persp-front-main">FORM IN MOTION.</div>
           </div>
+        </div>
+      </div>
+
+      <div class="nav-glimpse" aria-hidden="true">
+        <div class="glimpse-works"><i></i><i></i><i></i></div>
+        <div class="glimpse-cards"><i></i><i></i><i></i></div>
+        <div class="glimpse-id"><i>FANYUJIU</i></div>
+        <div class="glimpse-mail">
+          <svg viewBox="0 0 164 110" stroke="#05102d" stroke-width="3.6" stroke-linejoin="round">
+            <path d="M5 30 154 7 74 99 61 63Z" fill="white"/>
+            <path d="m61 63 93-56-66 65-14 27Z" fill="#31efff"/>
+            <path d="M154 7 82 66l40 37Z" fill="#e2ff00"/>
+          </svg>
         </div>
       </div>
 
@@ -230,7 +228,8 @@
             <span id="nav-contact-zh" class="hnav-sub">04 / 复制邮箱联络</span>
           </button>
 
-          <div class="flips"><button class="hnav-lang-btn flip" aria-haspopup="dialog">◒ SIDE B</button>
+          <div class="flips">
+            <button class="hnav-lang-btn flip" type="button" data-goto="lab" aria-haspopup="dialog">◒ SIDE B</button>
           <button id="lang-toggle-btn" class="hnav-lang-btn js-lang-toggle notranslate" type="button" translate="no" aria-label="Switch Language / 切换语言">
             <span class="lang-btn-inner">
               <span class="lang-opt lang-opt-zh active">中</span>
@@ -267,7 +266,16 @@
     <section id="view-tarot" class="view">
       <div class="tarot-cobalt-edge"></div>
       <div class="tarot-white-half"></div>
-      <div class="tarot-watermark">SKILLS</div>
+      <div class="tarot-watermark" aria-hidden="true">SKILLS</div>
+      <svg class="star-chart" aria-hidden="true" viewBox="-260 -260 520 520" fill="none" stroke="currentColor" stroke-width=".65">
+        <circle r="244" stroke-width="7" stroke-dasharray=".6 5.683"/>
+        <circle r="234"/><circle r="225" stroke-dasharray="2 5"/><circle r="175"/>
+        <path d="M0 -231 231 0 0 231 -231 0Z M-163 -163H163V163H-163Z"/>
+        <ellipse rx="299" ry="103" transform="rotate(-24)"/>
+        <path d="M-277 0H277M0 -250V250" stroke-dasharray="2 6"/>
+        <path id="chart-star" d="M0-251Q2-233 17-230Q2-229 0-209Q-2-229-17-230Q-2-233 0-251" fill="currentColor"/>
+        <use href="#chart-star" transform="rotate(90)"/><use href="#chart-star" transform="rotate(180)"/><use href="#chart-star" transform="rotate(270)"/>
+      </svg>
 
       <div class="subpage-nav-bar">
         <div class="subpage-left-actions">
@@ -331,7 +339,16 @@
         </div>
       </div>
 
-      <div class="luna"><div></div></div>
+      <div class="luna" aria-hidden="true"></div>
+      <svg class="orbit-scale" viewBox="-250 -250 500 500" fill="none" aria-hidden="true">
+        <circle r="241" stroke="currentColor" stroke-width="8" pathLength="240" stroke-dasharray=".18 .82"/>
+        <circle r="240" stroke="currentColor" stroke-width="15" pathLength="24" stroke-dasharray=".03 .97"/>
+        <circle r="230" stroke="currentColor" stroke-width=".45"/>
+        <g class="orbit-marker" fill="var(--spot)">
+          <path d="M0-257 Q2-242 14-240 Q2-238 0-223 Q-2-238-14-240 Q-2-242 0-257"/>
+          <circle cy="240" r="3.5"/>
+        </g>
+      </svg>
       <div class="rings" aria-hidden="true"><i></i><i></i><b>✦</b></div>
       <h1 class="orbit-title" aria-label="WORKS">
         <svg viewBox="0 0 296 100" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
@@ -343,6 +360,7 @@
         </svg>
       </h1>
       <div class="rail"></div>
+      <div class="edition"><div aria-hidden="true"><b></b><span></span></div><nav></nav></div>
       <div class="orbit-controls"><output aria-live="polite"></output>
         <button class="previous">←</button><strong></strong><button class="next">→</button><button class="inspect"></button>
       </div>
@@ -455,18 +473,37 @@
       </div>
     </section>
 
-    <div id="toast-bar" class="toast-bar"></div>
+    <div id="toast-bar" class="toast-bar" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="site-config.js?v=24"></script>
-  <script src="canvas-fx.js?v=24"></script>
-  <script src="audio-md.js?v=24"></script>
-  <script src="intro.js?v=24"></script>
-  <script src="arcana.js?v=24"></script>
-  <script src="orbit.js?v=24"></script>
-  <script src="app.js?v=24"></script>
-  <dialog id="lab" aria-label="SIDE B"><header>FANYUJ1U　／　VISUAL LAB <button autofocus>×　SIDE A</button></header><main><section><h2>SIDE <i>B</i></h2><p></p><nav></nav></section><figure><canvas width="1600" height="1600"></canvas><figcaption></figcaption></figure></main></dialog>
-  <script src="side.js?v=26"></script>
-  <script src="p6r.js?v=24"></script>
+  <dialog id="manual-copy" aria-labelledby="manual-title">
+    <form method="dialog"><label id="manual-title" for="contact-value"></label><button value="close" aria-label="关闭 / Close">×</button></form>
+    <input id="contact-value" readonly autofocus />
+  </dialog>
+  <dialog id="lab" aria-label="SIDE B">
+    <header>FANYUJ1U　／　VISUAL LAB <button autofocus>×　SIDE A</button></header>
+    <main>
+      <section>
+        <h2>SIDE <i>B</i></h2><p id="lab-guide"></p><nav></nav>
+        <div class="press-tools">
+          <div class="swatches" role="group"></div>
+          <button class="shuffle"></button><button class="reset"></button>
+        </div>
+      </section>
+      <figure>
+        <canvas width="1600" height="1600" tabindex="0" aria-describedby="lab-guide"></canvas>
+        <figcaption></figcaption>
+      </figure>
+    </main>
+  </dialog>
+  <script src="site-config.js?v=27"></script>
+  <script src="canvas-fx.js?v=27"></script>
+  <script src="audio-md.js?v=27"></script>
+  <script src="intro.js?v=27"></script>
+  <script src="arcana.js?v=27"></script>
+  <script src="orbit.js?v=27"></script>
+  <script src="side.js?v=27"></script>
+  <script src="app.js?v=27"></script>
+  <script src="p6r.js?v=27"></script>
 </body>
 </html>

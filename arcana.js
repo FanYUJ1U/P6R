@@ -37,6 +37,13 @@
   }
   function showCard(n) {
     index = (n+deck.length)%deck.length;
+    if(thumbnail){
+      thumbnail.classList.remove('in-hand');
+      thumbnail=document.querySelectorAll('.dossier-skill .miniature')[index];
+      thumbnail.classList.add('in-hand');
+    }else{
+      slots()[index].dispatchEvent(new Event('arcana-select'));
+    }
     origin = thumbnail || slots()[index];
     const card = deck[index];
     set('accent',['#56f4ff','#ffd470','#baabff','#dcff66'][index]);
@@ -57,11 +64,15 @@
     anim?.cancel();
     const a=start || origin.getBoundingClientRect(), b=flight.getBoundingClientRect();
     const x=a.x+a.width/2-b.x-b.width/2, y=a.y+a.height/2-b.y-b.height/2;
-    const from={transform:'translate('+x+'px,'+y+'px) scale('+a.width/b.width+','+a.height/b.height+') rotate('+[-8,-3,2,-9][index]+'deg)'};
+    const angle=getComputedStyle(origin).rotate;
+    const rotation=angle==='none'?'0deg':angle;
+    const scale=origin.offsetWidth/b.width;
+    const from={transform:'translate('+x+'px,'+y+'px) scale('+scale+') rotate('+rotation+')'};
     anim=flight.animate([from,{transform:'none'}],{
       duration:reduced.matches?0:out?410:580,direction:out?'reverse':'normal',
       easing:out?'cubic-bezier(.38,0,.34,1)':'cubic-bezier(.2,.72,.19,1)'});
-    return anim.finished;
+    // Stepping during the flight intentionally replaces this animation.
+    return anim.finished.catch(err=>{if(err.name!=='AbortError')throw err});
   }
   window.inspectArcana = (n,cards,lang,source=null) => {
     if(dialog.open) return;
@@ -71,7 +82,7 @@
       el(sel).setAttribute('aria-label',label(zh,english));
     const start = (thumbnail || slots()[n]).getBoundingClientRect();
     dialog.showModal();
-    if(thumbnail) thumbnail.classList.add("in-hand");
+
     showCard(n);
     void dialog.offsetWidth;
     dialog.classList.add('lit');
@@ -88,8 +99,19 @@
     await fly(true);
     origin.classList.remove('in-hand');
     dialog.close();
+    (thumbnail?.closest('button')||origin).focus({preventScroll:true});
+    if(!thumbnail)origin.dispatchEvent(new Event('arcana-select'));
     turn.replaceChildren();
   }
+  document.querySelector('#floating-cards-stage').addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return;
+    const all=slots(),i=all.indexOf(e.target);
+    if(i<0)return;
+    e.preventDefault();
+    const jump=innerHeight>=innerWidth?2:1;
+    const step={ArrowLeft:-1,ArrowRight:1,ArrowDown:jump,ArrowUp:-jump}[e.key];
+    all[(i+step+all.length)%all.length].focus();
+  });
   function step(dir) {
     if(closing) return;
     anim?.cancel();
@@ -149,7 +171,7 @@
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   let count = 0;
   function syncMoon() {
-    marker.innerHTML = '<small>PHASE</small>0'+(1+Number(moon.dataset.phase));
+    marker.innerHTML = '<small>PHASE</small>0'+(document.documentElement.classList.contains("eclipse")?6:1+Number(moon.dataset.phase));
     moon.style.setProperty('--phase-angle',count++*73+'deg');
   }
   syncMoon();

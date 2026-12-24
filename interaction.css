@@ -61,3 +61,213 @@
   clip-path:var(--shade);
   text-shadow:0 1px 2px #041337;
 }
+
+/* Keep the hero's lettering legible over the illuminated part of a night moon. */
+#view-home.lune-mode .moon-ink{display:block;position:absolute;inset:0;text-shadow:none;pointer-events:none}
+.lune-mode .moon-ink::before{-webkit-text-stroke:0}
+.lunar-index{left:40%;top:21%;font-size:clamp(20px,4.4vh,56px)}
+.lunar-index::before{position:absolute;right:calc(100% + .32em);top:25%;margin:0}
+[data-phase="2"] .lunar-index,[data-phase="3"] .lunar-index{color:white;text-shadow:0 1px 3px #041339}
+#phase-picker{
+  position:absolute;left:50%;top:71%;width:min(49%,245px);translate:-50% -50%;z-index:1;
+  display:flex;align-items:center;background:#040d26;box-shadow:2px 3px #0064ff;
+  border:1px solid #59e6ff;pointer-events:auto;padding:0 2%;border-radius:36px
+}
+#phase-picker button{
+  position:relative;flex:1;border:none;color:#d5f8ff;background:transparent;
+  height:clamp(27px,4vh,43px);display:grid;place-items:center;border-radius:50%
+}
+#phase-picker button::after{content:"";position:absolute;inset:-4px 0}
+#phase-picker svg{pointer-events:none;width:56%;max-width:20px;transition:scale .28s, color .28s}
+#phase-picker button[aria-pressed=true] svg{color:#dfff00;scale:1.22}
+#phase-picker button:is(:hover,:focus-visible) svg{color:#43f4ff;scale:1.4}
+#moon-aperture:focus-visible,#phase-picker button:focus-visible{outline:3px solid #35ebff;outline-offset:2px}
+#view-home:not(.lune-mode) .hnav-idx{color:#051531;text-shadow:none;background:#f8ffffed;line-height:1;padding:.08em .2em;font-size:clamp(12px,1.18vw,20px)}
+#view-home .hnav-item:is(:focus-visible,:hover) .hnav-idx{color:#05122c;background:var(--acid-yellow)}
+#view-home .hnav-item:is(:focus-visible,:hover) .hnav-word{color:white}
+#view-home .hnav-item:is(:focus-visible,:hover) .hnav-sub{background:#05080f;color:var(--acid-yellow)}
+#view-home.is-ready .home-persp-nav .hnav-item{animation-fill-mode:backwards}
+#view-home .persp-mid{margin-top:5px}
+#view-home .persp-front-stack{margin-top:10px}
+#view-home .persp-front-ghost{opacity:.36}
+.nav-glimpse{display:none}
+@media (min-width:901px) and (min-height:600px) and (min-aspect-ratio:6/5) {
+  .nav-glimpse{display:block;position:absolute;z-index:4;left:55%;bottom:28%;width:24vh;height:15vh;translate:-50% 0;overflow:hidden;pointer-events:none}
+  .nav-glimpse>div{position:absolute;inset:0;translate:0 105%;opacity:0;transition:opacity .18s,translate .32s ease-in}
+  #view-home:has(.hnav-item:nth-child(1):is(:hover,:focus-visible)) .glimpse-works,
+  #view-home:has(.hnav-item:nth-child(2):is(:hover,:focus-visible)) .glimpse-cards,
+  #view-home:has(.hnav-item:nth-child(3):is(:hover,:focus-visible)) .glimpse-id,
+  #view-home:has(.hnav-item:nth-child(4):is(:hover,:focus-visible)) .glimpse-mail{
+    translate:0 0;opacity:1;transition:opacity .28s .06s,translate .55s cubic-bezier(.12,.85,.24,1)
+  }
+  .nav-glimpse i{position:absolute;left:50%;bottom:-8%;translate:-50% 0;box-shadow:3px 3px #031744;rotate:-6deg}
+  .glimpse-works i{width:50%;aspect-ratio:1;border:3px solid white;background:url(assets/orbit.webp) 0 0 / 300% 200%}
+  .glimpse-cards i{height:93%;aspect-ratio:2/3;background:url(assets/arcana-back.svg) center/cover;border:1px solid #fff5ac}
+  .nav-glimpse i:nth-child(2){left:72%;rotate:15deg;background-position:50% 0;bottom:-24%}
+  .nav-glimpse i:nth-last-child(3){left:29%;rotate:-19deg;background-position:100% 0;bottom:-28%}
+  .glimpse-id i{width:81%;height:78%;background:white;padding:1vh;color:#03133a;font:italic 800 3.6vh var(--font-display);border-top:1.3vh solid var(--acid-yellow)}
+  .glimpse-id i::after{content:"";display:block;height:1.8vh;width:80%;background:repeating-linear-gradient(90deg,#072054 0 2px,transparent 2px 5px,#072054 5px 6px,transparent 6px 7px)}
+  .glimpse-mail svg{position:absolute;left:14%;bottom:4%;width:74%}
+}
+#manual-copy{margin:auto;padding:20px;width:min(89vw,390px);border:3px solid #080f2c;box-shadow:7px 8px #dfff00}
+#manual-copy::backdrop{background:#010d34b8;backdrop-filter:blur(6px)}
+#manual-copy form{display:flex;justify-content:space-between;align-items:center;font-weight:800;gap:10px}
+#manual-copy button{border:0;background:#02152d;color:white;font:24px/38px sans-serif;width:38px}
+#manual-copy input{width:100%;margin-top:18px;user-select:text;padding:10px 6px;font:700 16px var(--font-mono);color:#0030b8}
+.toast-bar{max-width:89vw;pointer-events:none;width:max-content;overflow-wrap:anywhere}
+
+/* The app follows the visible viewport, including mobile browser controls. */
+html,body,.app-shell,#stage-canvas{height:100dvh}
+.view:not(.active) *,.view:not(.active) *::before,.view:not(.active) *::after{animation-play-state:paused!important}
+.orbit-window{position:absolute;inset:0;pointer-events:none;transform:translateZ(26px)}
+@media(min-width:901px) and (orientation:landscape){
+  .orbit-window{mask:radial-gradient(ellipse 17% 31% at 97% 46%,transparent 62%,black)}
+  .home-persp-nav{right:max(4%,3vw)}
+  .hnav-word{font-size:min(6.2vw,9.5dvh,132px)}
+  .hnav-sub{letter-spacing:.05em}
+  #view-home:not(.lune-mode) .hnav-word{paint-order:stroke fill;-webkit-text-stroke:.023em #ffffffb8}
+}
+@media(min-width:901px) and (orientation:landscape) and (max-aspect-ratio:6/5){
+  .layer-sculpture{width:51vw;height:51vw}
+  .right-blue-disc{width:76vw;height:76vw;left:25%}
+  .layer-perspective-text{left:24%;scale:.78}
+  .home-persp-nav{right:1%;top:23%}
+  .hnav-sub{font-size:12px}
+  .home-persp-list{gap:1vh}
+  .hnav-item{padding-right:20px}
+}
+@media(max-width:900px),(orientation:portrait){
+  #view-home .daily-fortune-badge{display:none}
+  .home-top-left{left:4vw}
+  .cassette-widget{right:4vw}
+  .home-persp-nav{bottom:max(16px,env(safe-area-inset-bottom));left:5vw;right:5vw}
+  .home-persp-list{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-persp-list .hnav-item{transform:skew(-6deg);background:#040c20;padding:9px 11px;gap:2px;box-shadow:3px 3px #38e4ff}
+  .home-persp-list .hnav-item:is(:hover,:focus-visible){transform:skew(-6deg) translateY(-2px)}
+  .home-persp-list .hnav-item::before{inset:0;clip-path:none}
+  #view-home .hnav-item .hnav-idx{color:#dcff00;font-size:11px;background:none;text-shadow:none}
+  #view-home .hnav-item .hnav-word{font-size:clamp(24px,min(7.7vw,4.3dvh),40px);color:white}
+  #view-home .hnav-item .hnav-sub{font-size:clamp(10px,2.55vw,14px);letter-spacing:.03em;color:#86edff;background:none;white-space:nowrap}
+  .hnav-top{gap:6px}
+  .flips{width:100%;justify-content:flex-end}
+  .flips button{min-height:33px}
+  .layer-sculpture{top:31%;width:min(77vw,36.5dvh);height:min(77vw,36.5dvh)}
+  .lunar-index{left:50%;top:39%;font-size:clamp(28px,5dvh,47px)}
+  #phase-picker{width:65%;top:64%;padding:0 1.3%}
+  .layer-perspective-text{top:55%;width:95vw}
+  #view-home .persp-front-main,#view-home .persp-front-ghost{font-size:min(7.3vw,4.8dvh);letter-spacing:.045em}
+  #view-home .persp-front-stack{margin-top:4px}
+  #view-home .persp-back{font-size:min(10vw,5.2dvh)}
+  #view-home .persp-mid{margin-top:3px;letter-spacing:.11em}
+  .right-blue-disc{top:49%;left:6%;width:max(100vw,59dvh);height:max(100vw,59dvh)}
+  .subpage-btn,.subpage-lang-btn{min-height:32px}
+  .subpage-nav-bar{top:11px;row-gap:7px}
+  .subpage-right-actions,.subpage-left-actions{gap:9px}
+  #view-profile .subpage-nav-bar,#view-tarot .subpage-nav-bar{
+    position:sticky;top:0;width:100%;height:auto;padding:10px 15px 12px;
+    background:linear-gradient(#061b48ed,#032680ca);backdrop-filter:blur(7px)
+  }
+  #view-profile .profile-3d-stage{padding-top:24px;width:89%}
+  #view-tarot .floating-cards-stage{padding-top:68px}
+  #view-tarot .tarot-right-stage{top:109px}
+  #view-tarot .subpage-nav-bar,#view-profile .subpage-nav-bar{margin:0;left:0;right:0}
+  #view-tarot{scroll-padding-top:100px}
+  #view-profile{scroll-padding-top:110px}
+}
+@media(min-width:510px) and (max-width:900px),(min-width:510px) and (orientation:portrait){
+  #view-tarot .tarot-right-stage{top:68px}
+  #view-tarot .floating-cards-stage{padding-top:78px}
+}
+@media(max-width:900px) and (max-height:755px){
+  .layer-sculpture{top:29%;width:min(69vw,33dvh);height:min(69vw,33dvh)}
+  #phase-picker{width:69%}
+  .layer-perspective-text{top:51%}
+  .home-persp-list{gap:7px}
+  .home-persp-list .hnav-item{padding:7px 9px}
+  .right-blue-disc{left:3%}
+}
+@media(max-width:380px){
+  .md-meta{min-width:0}
+  #md-timer{display:none}
+  #view-home .hnav-item .hnav-sub{letter-spacing:0;font-size:9.5px}
+  .hnav-top{gap:3px}
+  .home-persp-list .hnav-item{padding-inline:6px}
+  .subpage-nav-bar{flex-wrap:wrap}
+  .home-top-left,.cassette-widget{top:10px}
+  .mode-toggle-btn{font-size:10px}
+}
+@media(max-width:900px) and (min-aspect-ratio:6/5) and (max-height:610px),
+       (min-width:901px) and (max-height:545px){
+  .home-top-left,.cassette-widget{top:9px;scale:.88}
+  .home-top-left{left:15px;transform-origin:left top}
+  .cassette-widget{right:15px;transform-origin:right top}
+  .home-persp-nav{inset:0 4vw 0 auto;display:flex;align-items:center;padding-top:10dvh}
+  .home-persp-list{display:flex;flex-direction:column;gap:1.3dvh}
+  .home-persp-list .hnav-item{padding:3px 10px;align-items:flex-end}
+  #view-home .hnav-item .hnav-word{font-size:min(6.8dvh,5vw)}
+  #view-home .hnav-item .hnav-sub{font-size:10px;line-height:1.2;margin-top:0}
+  .flips{gap:6px}
+  .flips button{padding:4px 8px;min-height:26px;font-size:10px;margin-top:2px}
+  .flips .lang-btn-inner{font-size:10px}
+  .layer-sculpture{top:47%;left:21%;width:min(54dvh,29vw);height:min(54dvh,29vw)}
+  .lunar-index{top:35%;font-size:23px}
+  #phase-picker{top:62%;width:76%}
+  .layer-perspective-text{top:51%;left:53%;text-align:center;width:auto;scale:1;transform:translate(-50%,-50%)}
+  #view-home .persp-front-main,#view-home .persp-front-ghost{font-size:min(5.5dvh,3.4vw)}
+  #view-home .persp-mid{font-size:min(3dvh,1.95vw)}
+  #view-home .persp-back{font-size:min(7.2dvh,4vw)}
+  .right-blue-disc{left:31%;top:50%;width:51vw;height:51vw}
+  .lunar-telemetry,.daily-fortune-badge{display:none}
+  #view-tarot .tarot-right-stage{top:64px}
+  #view-tarot .floating-cards-stage{padding-top:52px}
+}
+@media(prefers-reduced-motion:reduce){
+  #view-home *,#view-tarot *,#view-profile *,#view-depth .edition button::before,.orbit-case::backdrop{
+    transition:none!important;animation:none!important
+  }
+}
+@media(max-width:900px),(orientation:portrait){
+  #view-home .persp-front-ghost{width:100%;transform:translateZ(96px) translateX(3px) skewY(-2deg)}
+}
+@media(max-width:900px) and (min-height:620px),(orientation:portrait) and (min-height:620px){
+  #view-home .layer-perspective-text{top:58%}
+  .layer-sculpture{width:min(80vw,39dvh);height:min(80vw,39dvh)}
+  .right-blue-disc{left:-2%;width:max(113vw,60dvh);height:max(113vw,60dvh)}
+}
+@media(max-width:900px) and (min-height:620px) and (max-height:745px){
+  #view-home .layer-perspective-text{top:53%}
+  .layer-sculpture{width:min(74vw,33dvh);height:min(74vw,33dvh)}
+}
+@media(min-width:901px) and (orientation:landscape){
+  #phase-picker{top:74%}
+  #view-home .persp-front-stack{margin-top:3px}
+  .lunar-index{font-size:clamp(22px,4.1dvh,52px)}
+  .nav-glimpse{height:13vh}
+  .glimpse-works i{width:43%}
+}
+@media(min-width:901px) and (min-height:546px) and (max-height:680px){
+  .hnav-word{font-size:8dvh}
+  .home-persp-nav{top:107px}
+  .lunar-telemetry{display:none}
+  .tarot-right-stage{top:13%}
+  .tarot-title-lockup{margin-top:10px}
+}
+@media(orientation:portrait) and (min-width:901px){
+  .home-persp-list .hnav-item{padding:16px 25px}
+  #view-home .hnav-item .hnav-word{font-size:5vw}
+  #view-home .hnav-item .hnav-sub{font-size:1.85vw}
+  #view-home .persp-mid{font-size:3vw}
+  .subpage-btn,.subpage-lang-btn{font-size:16px;padding:10px 17px}
+  #view-tarot .tarot-right-stage{top:82px}
+  #view-tarot .floating-cards-stage{padding-top:96px}
+}
+@media(max-width:900px),(orientation:portrait){
+  #phase-picker button{min-width:0}
+}
+#view-home.lune-mode:not(.is-entering) .disc-ink{text-shadow:none;filter:drop-shadow(2px 2px 0 #00103766)}
+@media(min-width:901px) and (min-height:681px) and (max-height:830px){
+  .home-persp-list{gap:4px}
+  .home-persp-list .hnav-item{padding-block:4px}
+  .home-persp-nav{top:max(114px,16dvh)}
+  .lunar-telemetry{bottom:14px}
+}
