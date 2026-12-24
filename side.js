@@ -71,7 +71,27 @@
     find('figcaption').replaceChildren('1600 × 1600',save);
     lab.showModal();select(mode);
   };
-  find('header button').onclick=()=>lab.close();
+  async function returnHome(){
+    if(!lab.open || lab.classList.contains('returning'))return;
+    const cut=lab.getAnimations().find(a=>a.animationName==='cutB');
+    if(!cut || !cut.currentTime || matchMedia('(prefers-reduced-motion:reduce)').matches){
+      lab.close();
+      return;
+    }
+    lab.classList.add('returning');
+    // Reverse from the visible edge even if the entrance is still playing.
+    if(cut.playState==='finished')cut.effect.updateTiming({easing:'cubic-bezier(.65,0,.35,1)'});
+    cut.reverse();
+    try{await cut.finished}
+    catch{} // A change in motion preferences cancels the CSS animation.
+    finally{
+      lab.close();
+      lab.classList.remove('returning');
+      cut.cancel();
+    }
+  }
+  find('header button').onclick=returnHome;
+  lab.oncancel=e=>{e.preventDefault();returnHome()};
   lab.onkeydown=e=>{
     if(['ArrowLeft','ArrowRight'].includes(e.key)){
       e.preventDefault();select(mode+(e.key==='ArrowLeft'?-1:1));
