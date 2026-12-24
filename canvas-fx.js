@@ -340,12 +340,13 @@ window.createStageFX = function createStageFX(canvas) {
     }
 
     // 3. Drifting geometric shards (with magnetic cursor parting)
+    const falling=document.documentElement.classList.contains('eclipse');
     for (const s of shards) {
       if (!reduceMotion) {
-        s.y -= s.speed * (dt * 0.06);
+        s.y += (falling ? 1 : -1) * s.speed * (dt * 0.06);
         s.rot += s.vRot * (dt * 0.06);
-        if (s.y < -0.05) {
-          s.y = 1.05;
+        if (s.y < -0.05 || s.y > 1.05) {
+          s.y = falling ? -0.05 : 1.05;
           s.x = Math.random();
         }
       }

@@ -9,6 +9,14 @@
   const root = document.documentElement;
   let currentLang = localStorage.getItem('site_lang') === 'en' ? 'en' : 'zh';
   let moonPhase = 0;
+  let eclipse = false, previousLune = false;
+  function phaseLabel(dict){
+    return eclipse ? (currentLang==='en'?'TOTAL ECLIPSE':'月全食') : dict.moonPhases[moonPhase];
+  }
+  function modeName(dict,isLune) {
+    if(eclipse) return currentLang==='en'?'ECLIPSE // EXIT':'ECLIPSE // 退出月食';
+    return isLune ? dict.modeLune : dict.modePop;
+  }
 
   function t() {
     return cfg.i18n[currentLang];
@@ -205,8 +213,9 @@
     document.getElementById('intro-skip-tip').textContent = dict.skipTip;
 
     // Home copy
+    document.getElementById('moon-aperture').setAttribute('aria-label',moonLabel());
     const isLune = document.getElementById('view-home').classList.contains('lune-mode');
-    document.getElementById('mode-label').textContent = isLune ? dict.modeLune : dict.modePop;
+    document.getElementById('mode-label').textContent = modeName(dict,isLune);
     document.getElementById('replay-intro-label').textContent = dict.replayIntro;
 
     document.getElementById('persp-back').textContent = dict.heroLines.back;
@@ -224,7 +233,7 @@
 
     const ltPhaseEl = document.getElementById('lt-phase-label');
     if (ltPhaseEl && dict.moonPhases) {
-      ltPhaseEl.textContent = dict.moonPhases[moonPhase] || dict.moonPhases[0];
+      ltPhaseEl.textContent = phaseLabel(dict);
     }
     const ltHintEl = document.getElementById('lt-hint');
     if (ltHintEl && dict.telemetryHint) {
@@ -266,7 +275,7 @@
 
   // 2. Canvas FX, Pure Vector Pointer & Mouse Parallax
   const stageFX = window.createStageFX(document.getElementById('stage-canvas'));
-  const cursorCore = document.getElementById('cursor-core');
+
   let targetX = 0, targetY = 0;
   let curX = 0, curY = 0;
 
@@ -278,11 +287,6 @@
     targetY = (e.clientY / window.innerHeight - 0.5) * 2;
     ptrPx = e.clientX;
     ptrPy = e.clientY;
-    if (cursorCore) {
-      cursorCore.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-      cursorCore.classList.add('visible');
-    }
-
     // Step-on-water elliptical wake ripples when gliding across the lower water mirror or azure pool
     if (viewHome && viewHome.classList.contains('active')) {
       const dx = e.clientX - lastWakeX;
@@ -295,24 +299,6 @@
         stageFX.spawnWake(e.clientX, e.clientY);
       }
     }
-  });
-
-  document.addEventListener('mouseleave', () => {
-    if (cursorCore) cursorCore.classList.remove('visible');
-  });
-
-  window.addEventListener('mousedown', () => {
-    if (cursorCore) cursorCore.classList.add('pressed');
-  });
-
-  window.addEventListener('mouseup', () => {
-    if (cursorCore) cursorCore.classList.remove('pressed');
-  });
-
-  document.addEventListener('mouseover', (e) => {
-    if (!cursorCore) return;
-    const hit = e.target.closest('button, a, .tarot-card-slot, .z-card, .cassette-widget, .pfloat-card, .center-white-disc');
-    cursorCore.classList.toggle('hovering', !!hit);
   });
 
   function tickParallax() {
@@ -340,11 +326,27 @@
   });
 
   const moonAperture = document.getElementById('moon-aperture');
+  function moonLabel(){
+    const en=currentLang==='en';
+    if(eclipse)return en?'Exit eclipse':'退出月食';
+    if(moonPhase===4)return en?'Enter eclipse':'进入月食';
+    return en?'Switch moon phase':'切换月相';
+  }
   function cycleMoonPhase(e) {
     if (e) e.stopPropagation();
-    moonPhase = (moonPhase + 1) % 5;
+    if(eclipse || moonPhase===4){
+      eclipse=!eclipse;
+      if(eclipse) previousLune=viewHome.classList.contains('lune-mode');
+      const night=eclipse || previousLune;
+      root.classList.toggle('eclipse',eclipse);
+      viewHome.classList.toggle('lune-mode',night);
+      stageFX.setMode(night?'lune':'pop');
+      modeLabel.textContent=modeName(t(),night);
+      moonPhase=eclipse?4:0;
+    } else moonPhase++;
     if (moonAperture) {
       moonAperture.dataset.phase = String(moonPhase);
+      moonAperture.setAttribute('aria-label',moonLabel());
       const rect = moonAperture.getBoundingClientRect();
       stageFX.spawnMoonPulse(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, moonPhase);
     }
@@ -353,7 +355,7 @@
     const dict = t();
     const ltPhaseEl = document.getElementById('lt-phase-label');
     if (ltPhaseEl && dict.moonPhases) {
-      ltPhaseEl.textContent = dict.moonPhases[moonPhase] || dict.moonPhases[0];
+      ltPhaseEl.textContent = phaseLabel(dict);
     }
   }
   if (moonAperture) {
@@ -361,7 +363,7 @@
     moonAperture.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        cycleMoonPhase(e);
+        if(!e.repeat) cycleMoonPhase(e);
       }
     });
   }
@@ -385,9 +387,10 @@
   const modeBtn = document.getElementById('mode-toggle-btn');
   const modeLabel = document.getElementById('mode-label');
   function toggleHomeMode() {
+    if(eclipse){cycleMoonPhase();return}
     const isLune = viewHome.classList.toggle('lune-mode');
     const dict = t();
-    modeLabel.textContent = isLune ? dict.modeLune : dict.modePop;
+    modeLabel.textContent = modeName(dict,isLune);
     stageFX.setMode(isLune ? 'lune' : 'pop');
     stageFX.spawnRipple(window.innerWidth * 0.38, window.innerHeight * 0.5, true);
   }
