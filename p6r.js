@@ -110,7 +110,7 @@
     if(!fine.matches||e.pointerType==='touch'){hide();return}
     const x=e.clientX,y=e.clientY,el=e.target;
     const kind=el.closest('.tarot-card-slot,.dossier-skill,.flight,.pmenu-item')?'inspect':
-      el.closest('.rail')?'drag':el.closest(controls)?'hit':'idle';
+      el.closest('.rail,.orbit-case .print')?'drag':el.closest(controls)?'hit':'idle';
     cursor.dataset.kind=kind;
     cursor.style.transform='translate3d('+x+'px,'+y+'px,0)';
     cursor.classList.add('visible');
