@@ -44,16 +44,20 @@
   @keyframes nightfall{from{opacity:.15}to{opacity:1}}
 }
 
-/* Light lettering only in the intersection of the lunar shadow and the disc. */
-#view-home:not(.lune-mode) .disc-ink::after{
-  content:attr(data-ink);position:absolute;inset:0;pointer-events:none;
-  -webkit-text-fill-color:currentColor;
-  clip-path:ellipse(var(--moon-geometry));
-  mask-image:radial-gradient(ellipse var(--shadow-geometry),#000 99.6%,transparent 100%);
-  text-shadow:0 1px 2px #041337;
-}
+/* The letter shapes share their parent's type metrics, including the 3D tilt. */
 #view-home:not(.lune-mode) .disc-ink{
-  background-image:
-    radial-gradient(ellipse var(--moon-geometry),#05080f 99.7%,transparent 100%),
-    radial-gradient(ellipse var(--disc-geometry),currentColor 99.7%,#05080f 100%);
+  background-image:radial-gradient(ellipse var(--disc-geometry),currentColor 99.7%,#05080f 100%);
+}
+.moon-ink{display:none}
+#view-home:not(.lune-mode) .disc-ink .moon-ink{
+  display:block;position:absolute;inset:0;pointer-events:none;
+}
+.moon-ink::before,.moon-ink::after{
+  content:attr(data-copy);position:absolute;inset:0;
+  -webkit-text-fill-color:#05080f;
+}
+.moon-ink::after{
+  -webkit-text-fill-color:currentColor;
+  clip-path:var(--shade);
+  text-shadow:0 1px 2px #041337;
 }

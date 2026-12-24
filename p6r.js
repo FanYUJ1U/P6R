@@ -8,27 +8,69 @@
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   let frame, until = 0;
 
-  // Project the disc into each moving title plane. Batch reads before writes.
-  function paint(now) {
-    frame = null;
-    if (!home.matches('.active:not(.lune-mode)')) return;
-    const regions=[disc,moon,shadow].map(node=>node.getBoundingClientRect());
-    const boxes=lines.map(line=>[line.getBoundingClientRect(),line.offsetWidth,line.offsetHeight]);
+  // Sample the transformed corners instead of using an axis-aligned bounding box.
+  const corners=new Map();
+  function prepare(node){
+    if(corners.get(node)?.[0].isConnected)return;
+    corners.set(node,[[0,0],[100,0],[100,100],[0,100]].map(([x,y])=>{
+      const point=document.createElement('i');
+      point.style.cssText='position:absolute;pointer-events:none;width:0;height:0;left:'+x+'%;top:'+y+'%';
+      node.append(point);
+      return point;
+    }));
+    if(lines.includes(node)){
+      const layer=document.createElement('span');
+      layer.className='moon-ink';
+      layer.setAttribute('aria-hidden','true');
+      layer.dataset.copy=node.textContent;
+      node.append(layer);
+    }
+  }
+
+  // Homography of a unit square to the actual screen quadrilateral.
+  function plane(node){
+    const [a,b,c,d]=corners.get(node).map(el=>el.getBoundingClientRect());
+    const u=b.x-c.x,v=d.x-c.x,s=b.y-c.y,t=d.y-c.y;
+    const det=u*t-v*s;
+    if(Math.abs(det)<.01)return null;
+    const x=a.x-b.x+c.x-d.x,y=a.y-b.y+c.y-d.y;
+    const g=(x*t-y*v)/det,h=(y*u-x*s)/det;
+    return new DOMMatrix([b.x*(1+g)-a.x,b.y*(1+g)-a.y,0,g,
+      d.x*(1+h)-a.x,d.y*(1+h)-a.y,0,h,0,0,1,0,a.x,a.y,0,1]);
+  }
+  const circle=Array.from({length:80},(_,i)=>{
+    const angle=i*Math.PI/40;
+    return [(1+Math.cos(angle))/2,(1+Math.sin(angle))/2];
+  });
+  function contour(matrix){
+    return 'polygon('+circle.map(([x,y])=>{
+      const k=100/(matrix.m14*x+matrix.m24*y+matrix.m44);
+      return ((matrix.m11*x+matrix.m21*y+matrix.m41)*k).toFixed(3)+'% '+
+        ((matrix.m12*x+matrix.m22*y+matrix.m42)*k).toFixed(3)+'%';
+    }).join(',')+')';
+  }
+  function paint(now){
+    frame=null;
+    if(!home.matches('.active:not(.lune-mode)'))return;
+    const targets=[moon,shadow,...lines];
+    targets.forEach(prepare);
+    const [surface,shade,...planes]=targets.map(plane);
+    const d=disc.getBoundingClientRect();
+    const boxes=lines.map(el=>[el.getBoundingClientRect(),el.offsetWidth,el.offsetHeight]);
     lines.forEach((line,i)=>{
       const [r,w,h]=boxes[i];
-      if(!r.width || !r.height || !regions[0].width)return;
+      if(!r.width||!r.height||!d.width||!planes[i]||!surface||!shade)return;
       const scale=w/r.width;
-      regions.forEach((d,j)=>{
-        const x=(d.left+d.width/2-r.left)*scale;
-        const y=h/2+(d.top+d.height/2-r.top-r.height/2)*scale;
-        const name=['disc','moon','shadow'][j];
-        line.style.setProperty('--'+name+'-geometry',
-          (d.width*scale/2).toFixed(1)+'px '+(d.height*scale/2).toFixed(1)+'px at '+x.toFixed(1)+'px '+y.toFixed(1)+'px');
-      });
-      if(line.dataset.ink!==line.textContent)line.dataset.ink=line.textContent;
+      const x=(d.left+d.width/2-r.left)*scale;
+      const y=h/2+(d.top+d.height/2-r.top-r.height/2)*scale;
+      line.style.setProperty('--disc-geometry',d.width*scale/2+'px '+d.height*scale/2+'px at '+x+'px '+y+'px');
+      const inverse=planes[i].inverse();
+      const layer=line.querySelector('.moon-ink');
+      layer.style.clipPath=contour(inverse.multiply(surface));
+      layer.style.setProperty('--shade',contour(inverse.multiply(shade)));
       line.classList.add('disc-ink');
     });
-    if (now < until) frame = requestAnimationFrame(paint);
+    if(now<until)frame=requestAnimationFrame(paint);
   }
   function refresh() {
     until = performance.now() + 1500;
@@ -37,6 +79,8 @@
   new MutationObserver(refresh).observe(home,{attributes:true,attributeFilter:['class']});
   new MutationObserver(refresh).observe(moon,{attributes:true,attributeFilter:['data-phase']});
   new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  moon.addEventListener('transitionrun',refresh);
+  window.addEventListener('resize',refresh);
   const sizes = new ResizeObserver(refresh);
   [disc,moon,...lines].forEach(el=>sizes.observe(el));
   if (!reduced.matches) window.addEventListener('pointermove',refresh,{passive:true});
